@@ -30,7 +30,7 @@ class UserManager(models.Manager):
             
         return errors
 
-# 1. Custom User Model (Matches Wireframe: First Name & Last Name)
+
 class User(models.Model):
     ROLE_CHOICES = (
         ('customer', 'Customer'),
@@ -50,7 +50,7 @@ class User(models.Model):
     def __str__(self):
         return f"{self.first_name} {self.last_name} ({self.role})"
 
-# 2. Barber Model
+
 class Barber(models.Model):
     user = models.ForeignKey(User, related_name="barber_profile", on_delete=models.CASCADE)
     bio = models.TextField(blank=True)
@@ -60,7 +60,7 @@ class Barber(models.Model):
     def __str__(self):
         return f"{self.user.first_name} {self.user.last_name}"
 
-# 3. Service Model (Fixed Services)
+
 class Service(models.Model):
     name = models.CharField(max_length=100)
     price = models.DecimalField(max_digits=6, decimal_places=2)
@@ -71,7 +71,7 @@ class Service(models.Model):
     def __str__(self):
         return f"{self.name} - {self.price} Shekels ({self.duration_minutes} mins)"
 
-# 4. Appointment Model
+
 class Appointment(models.Model):
     customer = models.ForeignKey(User, related_name="appointments", on_delete=models.CASCADE)
     barber = models.ForeignKey(Barber, related_name="appointments", on_delete=models.CASCADE)
@@ -86,7 +86,7 @@ class Appointment(models.Model):
     def __str__(self):
         return f"{self.customer.first_name} with Barber {self.barber.user.first_name} on {self.date} at {self.start_time}"
 
-# 5. BarberException Model (Days off / unavailabilities)
+
 class BarberException(models.Model):
     barber = models.ForeignKey(Barber, related_name="exceptions", on_delete=models.CASCADE)
     date = models.DateField()
