@@ -82,20 +82,36 @@
           </div>
         </div>
 
-        <!-- Manage Availability Sidebar -->
+        <!-- Manage Availability Sidebar with From/To DateTime -->
         <div class="col-lg-4">
           <div class="barber-card p-4 shadow-lg">
             <h4 class="barber-title mb-4">Set Time Off / Exception</h4>
             <form action="#" method="POST">
+              {% csrf_token %}
               <div class="mb-3">
-                <label class="form-label text-light">Select Date</label>
-                <input type="date" class="form-control" />
+                <label class="form-label text-light">From (Date & Time)</label>
+                <input
+                  type="datetime-local"
+                  class="form-control"
+                  name="start_datetime"
+                  required
+                />
+              </div>
+              <div class="mb-3">
+                <label class="form-label text-light">To (Date & Time)</label>
+                <input
+                  type="datetime-local"
+                  class="form-control"
+                  name="end_datetime"
+                  required
+                />
               </div>
               <div class="mb-3">
                 <label class="form-label text-light">Reason / Note</label>
                 <input
                   type="text"
                   class="form-control"
+                  name="reason"
                   placeholder="e.g. Personal Leave"
                 />
               </div>
