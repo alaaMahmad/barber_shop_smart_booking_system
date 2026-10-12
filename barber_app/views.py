@@ -1,7 +1,10 @@
 from django.shortcuts import render
 
-def index(request):
-    return render(request, 'login_register.html')
+def login_view(request):
+    return render(request, 'login.html')
+
+def register_view(request):
+    return render(request, 'register.html')
 
 def customer_dashboard(request):
     return render(request, 'dashboard_customer.html')
