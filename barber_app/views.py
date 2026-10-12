@@ -11,3 +11,6 @@ def barber_dashboard(request):
 
 def admin_dashboard(request):
     return render(request, 'dashboard_admin.html')
+
+def customer_appointments(request):
+    return render(request, 'customer_appointments.html')
