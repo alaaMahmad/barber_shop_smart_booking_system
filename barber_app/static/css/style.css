@@ -16,6 +16,13 @@ body {
     letter-spacing: 1px;
 }
 
+/* Subtitle styling for high visibility and luxury look */
+.barber-subtitle {
+    color: #F5F5F5 !important;
+    letter-spacing: 2px;
+    font-weight: 300;
+}
+
 .btn-gold {
     background-color: #D4AF37;
     color: #111111;
