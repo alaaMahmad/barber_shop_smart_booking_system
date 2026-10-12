@@ -1,0 +1,78 @@
+<!-- AI Chatbot Floating Widget -->
+<div
+  id="ai-chatbot-container"
+  style="position: fixed; bottom: 20px; right: 20px; z-index: 1050"
+>
+  <!-- Chat Toggle Button -->
+  <button
+    id="chatbot-toggle-btn"
+    class="btn btn-gold rounded-circle shadow-lg d-flex align-items-center justify-content-center"
+    style="width: 60px; height: 60px"
+  >
+    <span style="font-size: 24px">💬</span>
+  </button>
+
+  <!-- Chatbox Window (Hidden by default) -->
+  <div
+    id="chatbot-window"
+    class="barber-card shadow-lg p-3 d-none"
+    style="
+      width: 320px;
+      height: 400px;
+      display: flex;
+      flex-direction: column;
+      border: 1px solid #d4af37;
+    "
+  >
+    <div
+      class="d-flex justify-content-between align-items-center border-bottom border-secondary pb-2 mb-3"
+    >
+      <h6 class="barber-title mb-0">Classic Cuts AI Assistant</h6>
+      <button
+        id="chatbot-close-btn"
+        class="btn-close btn-close-white btn-sm"
+      ></button>
+    </div>
+
+    <!-- Chat Messages Area -->
+    <div
+      class="chatbot-messages flex-grow-1 overflow-auto pe-2 text-light small mb-3"
+      style="background-color: #111111; padding: 10px; border-radius: 6px"
+    >
+      <div class="mb-2">
+        <strong class="barber-title">AI:</strong> Hello Alaa! How can I assist
+        you with your haircut or booking today?
+      </div>
+    </div>
+
+    <!-- Chat Input Form -->
+    <div class="input-group">
+      <input
+        type="text"
+        id="chatbot-input"
+        class="form-control form-control-sm bg-dark text-light border-secondary"
+        placeholder="Ask about services, hours..."
+      />
+      <button class="btn btn-gold btn-sm" type="button" id="chatbot-send-btn">
+        Send
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Simple JavaScript for Chatbot Toggle -->
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const toggleBtn = document.getElementById("chatbot-toggle-btn");
+    const chatWindow = document.getElementById("chatbot-window");
+    const closeBtn = document.getElementById("chatbot-close-btn");
+
+    toggleBtn.addEventListener("click", function () {
+      chatWindow.classList.toggle("d-none");
+    });
+
+    closeBtn.addEventListener("click", function () {
+      chatWindow.classList.add("d-none");
+    });
+  });
+</script>
