@@ -3,8 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Customer Dashboard - Barber Shop</title>
-    <!-- Bootstrap CSS CDN -->
+    <title>Customer Dashboard - Classic Cuts</title>
     <link
       href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
       rel="stylesheet"
@@ -12,26 +11,15 @@
     {% load static %}
     <link rel="stylesheet" href="{% static 'css/style.css' %}" />
   </head>
-  <body>
-    <!-- Navigation Bar -->
-    <nav
-      class="navbar navbar-expand-lg border-bottom border-secondary px-4 mb-4"
-      style="background-color: #1a1a1a"
-    >
-      <a class="navbar-brand barber-title fs-4" href="#">CLASSIC CUTS</a>
-      <div class="ms-auto d-flex align-items-center gap-3">
-        <span class="text-light"
-          >Welcome, <strong class="barber-title">Alaa</strong></span
-        >
-        <a href="#" class="btn btn-outline-warning btn-sm">Logout</a>
-      </div>
-    </nav>
+  <body class="d-flex flex-column min-vh-100 bg-dark text-light">
+    <!-- Included Navbar Component -->
+    {% include 'includes/navbar.html' %}
 
-    <div class="container pb-5">
+    <div class="container pb-5 flex-grow-1">
       <!-- Hero Header -->
       <div class="text-center mb-5">
         <h1 class="barber-title display-6">Book Your Appointment</h1>
-        <p class="barber-subtitle">
+        <p class="barber-subtitle text-light opacity-75">
           Select a service, barber, and preferred time slot
         </p>
       </div>
@@ -131,6 +119,12 @@
         </div>
       </div>
     </div>
+
+    <!-- Included AI Chatbot Widget -->
+    {% include 'includes/ai_chatbot_widget.html' %}
+
+    <!-- Included Footer Component -->
+    {% include 'includes/footer.html' %}
 
     <!-- Bootstrap JS CDN -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
