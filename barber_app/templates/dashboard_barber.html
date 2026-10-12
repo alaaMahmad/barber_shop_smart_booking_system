@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Barber Dashboard - Classic Cuts</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/style.css' %}" />
+  </head>
+  <body>
+    <!-- Navigation Bar -->
+    <nav
+      class="navbar navbar-expand-lg border-bottom border-secondary px-4 mb-4"
+      style="background-color: #1a1a1a"
+    >
+      <a class="navbar-brand barber-title fs-4" href="#">CLASSIC CUTS</a>
+      <div class="ms-auto d-flex align-items-center gap-3">
+        <span class="text-light"
+          >Barber: <strong class="barber-title">Ahmad</strong></span
+        >
+        <a href="#" class="btn btn-outline-warning btn-sm">Logout</a>
+      </div>
+    </nav>
+
+    <div class="container pb-5">
+      <div class="text-center mb-5">
+        <h1 class="barber-title display-6">Barber Daily Schedule</h1>
+        <p class="barber-subtitle">
+          Manage today's appointments and set availability
+        </p>
+      </div>
+
+      <div class="row g-4">
+        <!-- Schedule List -->
+        <div class="col-lg-8">
+          <div class="barber-card p-4 shadow-lg mb-4">
+            <h4 class="barber-title mb-4">Today's Appointments</h4>
+            <div class="table-responsive">
+              <table class="table table-dark table-hover align-middle">
+                <thead>
+                  <tr class="text-warning">
+                    <th>Customer</th>
+                    <th>Service</th>
+                    <th>Time</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Alaa</strong></td>
+                    <td>Beard & Haircut</td>
+                    <td>02:30 PM - 03:30 PM</td>
+                    <td>
+                      <span class="badge bg-warning text-dark">Confirmed</span>
+                    </td>
+                    <td>
+                      <button class="btn btn-sm btn-gold">Complete</button>
+                      <button class="btn btn-sm btn-outline-danger">
+                        Cancel
+                      </button>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td><strong>Mohammad</strong></td>
+                    <td>Beard Trim</td>
+                    <td>04:00 PM - 04:30 PM</td>
+                    <td><span class="badge bg-success">Completed</span></td>
+                    <td>
+                      <button class="btn btn-sm btn-secondary" disabled>
+                        Done
+                      </button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Manage Availability Sidebar -->
+        <div class="col-lg-4">
+          <div class="barber-card p-4 shadow-lg">
+            <h4 class="barber-title mb-4">Set Time Off / Exception</h4>
+            <form action="#" method="POST">
+              <div class="mb-3">
+                <label class="form-label text-light">Select Date</label>
+                <input type="date" class="form-control" />
+              </div>
+              <div class="mb-3">
+                <label class="form-label text-light">Reason / Note</label>
+                <input
+                  type="text"
+                  class="form-control"
+                  placeholder="e.g. Personal Leave"
+                />
+              </div>
+              <button type="button" class="btn btn-gold w-100">
+                Submit Exception
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{% static 'js/script.js' %}"></script>
+  </body>
+</html>

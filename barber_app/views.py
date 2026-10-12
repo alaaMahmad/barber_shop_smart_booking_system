@@ -5,3 +5,6 @@ def index(request):
 
 def customer_dashboard(request):
     return render(request, 'dashboard_customer.html')
+
+def barber_dashboard(request):
+    return render(request, 'dashboard_barber.html')
