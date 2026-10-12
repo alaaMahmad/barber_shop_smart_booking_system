@@ -8,3 +8,6 @@ def customer_dashboard(request):
 
 def barber_dashboard(request):
     return render(request, 'dashboard_barber.html')
+
+def admin_dashboard(request):
+    return render(request, 'dashboard_admin.html')
