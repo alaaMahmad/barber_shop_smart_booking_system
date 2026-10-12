@@ -13,23 +13,19 @@
     {% load static %}
     <link rel="stylesheet" href="{% static 'css/style.css' %}" />
   </head>
-  <body class="bg-dark text-light">
-    <!-- Hero / Logo Image Example using static -->
-    <div class="text-center mt-4">
-      <img
-        src="{% static 'images/barber_logo.png' %}"
-        alt="Barber Shop Logo"
-        class="img-fluid"
-        style="max-height: 80px"
-      />
+  <body>
+    <!-- Header / Brand Title -->
+    <div class="text-center mt-5">
+      <h1 class="barber-title display-5">CLASSIC CUTS BARBER SHOP</h1>
+      <p class="text-muted">Smart Booking System</p>
     </div>
 
     <div class="container mt-4">
       <div class="row justify-content-center">
         <!-- Login Section -->
         <div class="col-md-5 mb-4">
-          <div class="card bg-secondary text-light p-4 shadow">
-            <h3 class="mb-3 text-center">Login</h3>
+          <div class="barber-card p-4 shadow-lg">
+            <h3 class="mb-4 text-center barber-title">Login</h3>
             <form action="#" method="POST">
               {% csrf_token %}
               <div class="mb-3">
@@ -50,15 +46,17 @@
                   required
                 />
               </div>
-              <button type="submit" class="btn btn-warning w-100">Login</button>
+              <button type="submit" class="btn btn-gold w-100 mt-2">
+                Login
+              </button>
             </form>
           </div>
         </div>
 
         <!-- Register Section -->
         <div class="col-md-5">
-          <div class="card bg-secondary text-light p-4 shadow">
-            <h3 class="mb-3 text-center">Register</h3>
+          <div class="barber-card p-4 shadow-lg">
+            <h3 class="mb-4 text-center barber-title">Register</h3>
             <form action="#" method="POST">
               {% csrf_token %}
               <div class="mb-3">
@@ -97,7 +95,7 @@
                   required
                 />
               </div>
-              <button type="submit" class="btn btn-success w-100">
+              <button type="submit" class="btn btn-gold w-100 mt-2">
                 Register
               </button>
             </form>
