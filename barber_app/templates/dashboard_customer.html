@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Customer Dashboard - Barber Shop</title>
+    <!-- Bootstrap CSS CDN -->
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/style.css' %}" />
+  </head>
+  <body>
+    <!-- Navigation Bar -->
+    <nav
+      class="navbar navbar-expand-lg border-bottom border-secondary px-4 mb-4"
+      style="background-color: #1a1a1a"
+    >
+      <a class="navbar-brand barber-title fs-4" href="#">CLASSIC CUTS</a>
+      <div class="ms-auto d-flex align-items-center gap-3">
+        <span class="text-light"
+          >Welcome, <strong class="barber-title">Alaa</strong></span
+        >
+        <a href="#" class="btn btn-outline-warning btn-sm">Logout</a>
+      </div>
+    </nav>
+
+    <div class="container pb-5">
+      <!-- Hero Header -->
+      <div class="text-center mb-5">
+        <h1 class="barber-title display-6">Book Your Appointment</h1>
+        <p class="barber-subtitle">
+          Select a service, barber, and preferred time slot
+        </p>
+      </div>
+
+      <div class="row g-4">
+        <!-- Services Section -->
+        <div class="col-lg-8">
+          <h4 class="barber-title mb-3">1. Select Service</h4>
+          <div class="row g-3">
+            <div class="col-md-6">
+              <div class="barber-card p-3 shadow-sm h-100 border-gold">
+                <h5 class="text-light">Beard Line-up</h5>
+                <p class="text-muted mb-2">Duration: 30 mins</p>
+                <div class="d-flex justify-content-between align-items-center">
+                  <span class="fs-5 fw-bold barber-title">$15</span>
+                  <input type="radio" name="service" class="form-check-input" />
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="barber-card p-3 shadow-sm h-100">
+                <h5 class="text-light">Beard Trim</h5>
+                <p class="text-muted mb-2">Duration: 30 mins</p>
+                <div class="d-flex justify-content-between align-items-center">
+                  <span class="fs-5 fw-bold barber-title">$20</span>
+                  <input type="radio" name="service" class="form-check-input" />
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="barber-card p-3 shadow-sm h-100">
+                <h5 class="text-light">Beard & Haircut</h5>
+                <p class="text-muted mb-2">Duration: 60 mins</p>
+                <div class="d-flex justify-content-between align-items-center">
+                  <span class="fs-5 fw-bold barber-title">$35</span>
+                  <input type="radio" name="service" class="form-check-input" />
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="barber-card p-3 shadow-sm h-100">
+                <h5 class="text-light">Facial Treatment + Full Style</h5>
+                <p class="text-muted mb-2">Duration: 90 mins</p>
+                <div class="d-flex justify-content-between align-items-center">
+                  <span class="fs-5 fw-bold barber-title">$50</span>
+                  <input type="radio" name="service" class="form-check-input" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Barber Selection -->
+          <h4 class="barber-title mt-5 mb-3">2. Choose Barber</h4>
+          <div class="row g-3">
+            <div class="col-md-4">
+              <div class="barber-card p-3 text-center">
+                <h6 class="text-light mb-1">Ahmad</h6>
+                <small class="text-muted">Master Stylist</small>
+                <button class="btn btn-gold btn-sm w-100 mt-3">Select</button>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="barber-card p-3 text-center">
+                <h6 class="text-light mb-1">Mohammad</h6>
+                <small class="text-muted">Beard Specialist</small>
+                <button class="btn btn-outline-warning btn-sm w-100 mt-3">
+                  Select
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Booking Summary Sidebar -->
+        <div class="col-lg-4">
+          <div class="barber-card p-4 shadow-lg sticky-top" style="top: 20px">
+            <h4 class="barber-title mb-4 border-bottom border-secondary pb-2">
+              Booking Summary
+            </h4>
+            <p class="text-light"><strong>Service:</strong> Beard & Haircut</p>
+            <p class="text-light"><strong>Barber:</strong> Ahmad</p>
+            <p class="text-light"><strong>Date:</strong> Today</p>
+            <p class="text-light">
+              <strong>Time Slot:</strong> 02:30 PM - 03:30 PM
+            </p>
+            <hr class="border-secondary" />
+            <div
+              class="d-flex justify-content-between fs-5 fw-bold text-light mb-4"
+            >
+              <span>Total:</span>
+              <span class="barber-title">$35</span>
+            </div>
+            <button class="btn btn-gold w-100 py-2 fs-6">
+              Confirm Appointment
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bootstrap JS CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{% static 'js/script.js' %}"></script>
+  </body>
+</html>
