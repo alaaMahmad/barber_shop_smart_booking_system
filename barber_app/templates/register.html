@@ -24,7 +24,18 @@
 
       <div class="barber-card p-4 shadow-lg border-gold">
         <h4 class="barber-title text-center mb-4">Create Account</h4>
-        <form action="#" method="POST">
+
+        {% if messages %}
+        <div class="mb-3">
+          {% for message in messages %}
+          <div class="alert alert-danger py-2 mb-1" role="alert">
+            {{ message }}
+          </div>
+          {% endfor %}
+        </div>
+        {% endif %}
+
+        <form action="{% url 'register' %}" method="POST">
           {% csrf_token %}
           <div class="row g-2 mb-3">
             <div class="col-md-6">
@@ -59,7 +70,6 @@
             />
           </div>
 
-          <!-- Role Selection Field -->
           <div class="mb-3">
             <label class="form-label text-light"
               >I want to register as a:</label
@@ -103,7 +113,9 @@
         <div class="text-center mt-4">
           <p class="text-light opacity-75 mb-0">
             Already have an account?
-            <a href="/login/" class="barber-title text-decoration-none"
+            <a
+              href="{% url 'landing' %}"
+              class="barber-title text-decoration-none"
               >Sign In</a
             >
           </p>

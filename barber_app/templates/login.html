@@ -24,7 +24,18 @@
 
       <div class="barber-card p-4 shadow-lg border-gold">
         <h4 class="barber-title text-center mb-4">Sign In</h4>
-        <form action="#" method="POST">
+
+        {% if messages %}
+        <div class="mb-3">
+          {% for message in messages %}
+          <div class="alert alert-danger py-2 mb-1" role="alert">
+            {{ message }}
+          </div>
+          {% endfor %}
+        </div>
+        {% endif %}
+
+        <form action="{% url 'login' %}" method="POST">
           {% csrf_token %}
           <div class="mb-3">
             <label class="form-label text-light">Email Address</label>
@@ -53,7 +64,9 @@
         <div class="text-center mt-4">
           <p class="text-light opacity-75 mb-0">
             Don't have an account?
-            <a href="/register/" class="barber-title text-decoration-none"
+            <a
+              href="{% url 'register' %}"
+              class="barber-title text-decoration-none"
               >Create Account</a
             >
           </p>
