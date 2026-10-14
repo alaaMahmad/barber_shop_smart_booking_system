@@ -18,7 +18,7 @@
       <div class="text-center mb-5">
         <h1 class="barber-title display-6">My Appointments</h1>
         <p class="barber-subtitle text-light opacity-75">
-          View and manage your upcoming and past bookings
+          Review your scheduled haircut and grooming sessions
         </p>
       </div>
 
@@ -28,38 +28,40 @@
             <div class="table-responsive">
               <table class="table table-dark table-hover align-middle">
                 <thead>
-                  <tr class="text-warning">
+                  <tr class="barber-title border-bottom border-secondary">
                     <th>Service</th>
                     <th>Barber</th>
-                    <th>Date & Time</th>
-                    <th>Price</th>
+                    <th>Date</th>
+                    <th>Time</th>
                     <th>Status</th>
-                    <th>Action</th>
                   </tr>
                 </thead>
                 <tbody>
+                  {% for appt in appointments %}
                   <tr>
-                    <td class="text-light">Beard & Haircut</td>
-                    <td class="text-light">Ahmad</td>
-                    <td class="text-light">Today @ 02:30 PM</td>
-                    <td class="barber-title">$35</td>
+                    <td>{{ appt.service.name }}</td>
                     <td>
-                      <span class="badge bg-warning text-dark">Confirmed</span>
+                      {{ appt.barber.user.first_name }}
+                      {{appt.barber.user.last_name }}
+                    </td>
+                    <td>{{ appt.date }}</td>
+                    <td>
+                      {{ appt.start_time|time:"h:i A" }} -
+                      {{appt.end_time|time:"h:i A" }}
                     </td>
                     <td>
-                      <button class="btn btn-sm btn-outline-danger">
-                        Cancel Booking
-                      </button>
+                      <span class="badge bg-warning text-dark"
+                        >{{ appt.status }}</span
+                      >
                     </td>
                   </tr>
+                  {% empty %}
                   <tr>
-                    <td class="text-light">Beard Line-up</td>
-                    <td class="text-light">Mohammad</td>
-                    <td class="text-light">Oct 10 @ 05:00 PM</td>
-                    <td class="barber-title">$15</td>
-                    <td><span class="badge bg-secondary">Completed</span></td>
-                    <td class="text-muted">-</td>
+                    <td colspan="5" class="text-center py-4">
+                      You have no upcoming appointments.
+                    </td>
                   </tr>
+                  {% endfor %}
                 </tbody>
               </table>
             </div>
@@ -67,9 +69,6 @@
         </div>
       </div>
     </div>
-
-    {% include 'includes/ai_chatbot_widget.html' %} {# This is a Jinja comme #}
-    {% include 'includes/footer.html' %}
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script src="{% static 'js/script.js' %}"></script>

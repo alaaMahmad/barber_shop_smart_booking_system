@@ -134,3 +134,17 @@ def book_appointment(request):
         return redirect('customer_dashboard')
         
     return redirect('customer_dashboard')
+
+def customer_appointments(request):
+    if 'user_id' not in request.session or request.session.get('role') != 'customer':
+        return redirect('landing')
+        
+    customer = models.User.objects.get(id=request.session['user_id'])
+    # Fetch appointments linked to this customer using the related_name
+    appointments = customer.appointments.all().order_by('date', 'start_time')
+    
+    context = {
+        'logged_user': customer,
+        'appointments': appointments,
+    }
+    return render(request, 'customer_appointments.html', context)
