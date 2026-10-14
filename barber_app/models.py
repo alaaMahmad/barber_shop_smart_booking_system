@@ -1,5 +1,6 @@
 from django.db import models
 import re
+from datetime import datetime, date
 import bcrypt
 
 class UserManager(models.Manager):
@@ -26,10 +27,9 @@ class UserManager(models.Manager):
             errors["password_len"] = "Password minimum 8 characters."
             
         if postData.get('password') != postData.get('confirm_pw'):
-            errors["pw_match"] = "Password and Confirm Password must match."
+            errors["pw_match"] = "PW and Confirm PW must match."
             
         return errors
-
 
 class User(models.Model):
     ROLE_CHOICES = (
@@ -39,38 +39,23 @@ class User(models.Model):
     )
     first_name = models.CharField(max_length=45)
     last_name = models.CharField(max_length=45)
-    email = models.EmailField(max_length=255, unique=True)
+    email = models.EmailField(max_length=255)
     password = models.CharField(max_length=255)
     role = models.CharField(max_length=20, choices=ROLE_CHOICES, default='customer')
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
-    
     objects = UserManager()
 
-    def __str__(self):
-        return f"{self.first_name} {self.last_name} ({self.role})"
-
-
 class Barber(models.Model):
-    user = models.ForeignKey(User, related_name="barber_profile", on_delete=models.CASCADE)
+    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name="barber_profile")
     bio = models.TextField(blank=True)
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
-
-    def __str__(self):
-        return f"{self.user.first_name} {self.user.last_name}"
-
+    specialty = models.CharField(max_length=100, blank=True)
 
 class Service(models.Model):
     name = models.CharField(max_length=100)
     price = models.DecimalField(max_digits=6, decimal_places=2)
     duration_minutes = models.IntegerField(default=30)
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
-
-    def __str__(self):
-        return f"{self.name} - {self.price} Shekels ({self.duration_minutes} mins)"
-
+    description = models.TextField(blank=True)
 
 class Appointment(models.Model):
     customer = models.ForeignKey(User, related_name="appointments", on_delete=models.CASCADE)
@@ -79,20 +64,28 @@ class Appointment(models.Model):
     date = models.DateField()
     start_time = models.TimeField()
     end_time = models.TimeField()
-    status = models.CharField(max_length=50, default='Booked') # Booked, Cancelled, Completed
+    status = models.CharField(max_length=20, default='Confirmed')
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
-
-    def __str__(self):
-        return f"{self.customer.first_name} with Barber {self.barber.user.first_name} on {self.date} at {self.start_time}"
-
 
 class BarberException(models.Model):
     barber = models.ForeignKey(Barber, related_name="exceptions", on_delete=models.CASCADE)
     date = models.DateField()
     reason = models.CharField(max_length=255, blank=True)
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
 
-    def __str__(self):
-        return f"Barber {self.barber.user.first_name} off on {self.date}"
+# Helper Database Functions
+def add_user(data, pw_hash):
+    return User.objects.create(
+        first_name=data['first_name'],
+        last_name=data['last_name'],
+        email=data['email'],
+        password=pw_hash,
+        role=data.get('role', 'customer')
+    )
+
+def get_user_by_email(email):
+    users = User.objects.filter(email=email)
+    return users[0] if users else None
+
+def get_user_by_id(user_id):
+    return User.objects.get(id=user_id)
