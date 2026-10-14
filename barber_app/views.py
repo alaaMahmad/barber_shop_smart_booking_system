@@ -196,3 +196,26 @@ def admin_dashboard(request):
         'estimated_revenue': estimated_revenue,
     }
     return render(request, 'dashboard_admin.html', context)
+
+def add_service_admin(request):
+    if 'user_id' not in request.session or request.session.get('role') != 'admin':
+        return redirect('landing')
+    
+    if request.method == 'POST':
+        name = request.POST.get('name')
+        price = request.POST.get('price')
+        duration = request.POST.get('duration_minutes')
+        description = request.POST.get('description', '')
+        
+        if not name or not price or not duration:
+            messages.error(request, "All required fields must be filled.")
+            return redirect('admin_dashboard')
+            
+        models.Service.objects.create(
+            name=name,
+            price=price,
+            duration_minutes=duration,
+            description=description
+        )
+        messages.success(request, "Service added successfully!")
+    return redirect('admin_dashboard')
