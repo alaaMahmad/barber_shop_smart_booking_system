@@ -153,8 +153,9 @@
             <p class="text-light opacity-75 small mb-3">
               Barber:
               <strong
-                >{{ selected_barber.user.first_name }} {{
-                selected_barber.user.last_name }}</strong
+                >{{ selected_barber.user.first_name }}
+                <!--  -->
+                {{ selected_barber.user.last_name }}</strong
               >
               | Date: <strong>{{ selected_date }}</strong>
             </p>
@@ -201,8 +202,9 @@
               <div class="row mt-4">
                 <div class="col-md-6">
                   <p class="text-light">
-                    <strong>Customer:</strong> {{ logged_user.first_name }} {{
-                    logged_user.last_name }}
+                    <strong>Customer:</strong> {{ logged_user.first_name }}
+                    <!--  -->
+                    {{ logged_user.last_name }}
                   </p>
                 </div>
                 <div class="col-md-6">

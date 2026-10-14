@@ -4,34 +4,43 @@ import bcrypt
 from datetime import datetime, timedelta, time
 
 class UserManager(models.Manager):
+    """Custom manager for User validation and creation."""
     def register_validator(self, postData):
         errors = {}
         EMAIL_REGEX = re.compile(r'^[a-zA-Z0-9.+_-]+@[a-zA-Z0-9._-]+\.[a-zA-Z]+$')
         
+        # Check if all required fields are filled
         if not postData.get('first_name') or not postData.get('last_name') or not postData.get('email') or not postData.get('password'):
             errors["required"] = "All fields are required."
         
+        # Validate first name length
         if len(postData.get('first_name', '')) < 2:
             errors["first_name"] = "First name should be at least 2 characters."
             
+        # Validate last name length
         if len(postData.get('last_name', '')) < 2:
             errors["last_name"] = "Last name should be at least 2 characters."
             
+        # Validate email format
         if not EMAIL_REGEX.match(postData.get('email', '')):
             errors["email"] = "Email must be a valid email."
 
+        # Check if email already exists
         if User.objects.filter(email=postData.get('email')).exists():
             errors["email_exists"] = "Account email already exists."
             
+        # Validate password length
         if len(postData.get('password', '')) < 8:
             errors["password_len"] = "Password minimum 8 characters."
             
+        # Validate password match
         if postData.get('password') != postData.get('confirm_password'):
             errors["pw_match"] = "Password and Confirm Password must match."
             
         return errors
 
 class User(models.Model):
+    """User model representing customers, barbers, and admins."""
     ROLE_CHOICES = (
         ('customer', 'Customer'),
         ('barber', 'Barber'),
@@ -47,6 +56,7 @@ class User(models.Model):
     objects = UserManager()
 
 class Barber(models.Model):
+    """Barber profile linked to a User."""
     user = models.OneToOneField(User, on_delete=models.CASCADE, related_name="barber_profile")
     bio = models.TextField(blank=True)
     specialty = models.CharField(max_length=100, blank=True)
@@ -54,6 +64,7 @@ class Barber(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
 
 class Service(models.Model):
+    """Services offered by the barber shop with pricing and duration."""
     name = models.CharField(max_length=100)
     price = models.DecimalField(max_digits=6, decimal_places=2)
     duration_minutes = models.IntegerField(default=30)
@@ -62,17 +73,19 @@ class Service(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
 
 class Appointment(models.Model):
+    """Appointment booking linking customer, barber, and service."""
     customer = models.ForeignKey(User, related_name="appointments", on_delete=models.CASCADE)
     barber = models.ForeignKey(Barber, related_name="appointments", on_delete=models.CASCADE)
     service = models.ForeignKey(Service, related_name="appointments", on_delete=models.CASCADE)
     date = models.DateField()
     start_time = models.TimeField()
     end_time = models.TimeField()
-    status = models.CharField(max_length=20, default='Confirmed')
+    status = models.CharField(max_length=20, default='Pending') # Default status is Pending
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
 class BarberException(models.Model):
+    """Manages barbers' time off and breaks."""
     barber = models.ForeignKey(Barber, related_name="exceptions", on_delete=models.CASCADE)
     date = models.DateField()
     start_time = models.TimeField()
@@ -86,6 +99,7 @@ class BarberException(models.Model):
 
 # Helper Functions
 def add_user(data, pw_hash):
+    """Helper to create and return a new user."""
     return User.objects.create(
         first_name=data['first_name'],
         last_name=data['last_name'],
@@ -95,26 +109,31 @@ def add_user(data, pw_hash):
     )
 
 def get_user_by_email(email):
+    """Helper to fetch a user by email."""
     users = User.objects.filter(email=email)
     return users[0] if users else None
 
 def get_user_by_id(user_id):
+    """Helper to fetch a user by ID."""
     return User.objects.get(id=user_id)
 
 def check_time_slot_availability(barber, date, start_time, duration_minutes):
+    """Check if a time slot is free from overlapping appointments or exceptions."""
     start_dt = datetime.combine(date, start_time)
     end_dt = start_dt + timedelta(minutes=duration_minutes)
     end_time = end_dt.time()
     
+    # Check conflict with Confirmed or Pending appointments
     conflicting_appointments = Appointment.objects.filter(
         barber=barber,
         date=date,
-        status='Confirmed'
+        status__in=['Confirmed', 'Pending']
     ).filter(
         start_time__lt=end_time,
         end_time__gt=start_time
     )
     
+    # Check conflict with barber exceptions / breaks
     conflicting_exceptions = BarberException.objects.filter(
         barber=barber,
         date=date
@@ -126,6 +145,7 @@ def check_time_slot_availability(barber, date, start_time, duration_minutes):
     return not conflicting_appointments.exists() and not conflicting_exceptions.exists()
 
 def get_available_time_slots(barber, appointment_date, service_duration):
+    """Generate available time slots between 12:00 PM and 12:00 AM."""
     start_dt = datetime.combine(appointment_date, time(12, 0))
     closing_dt = datetime.combine(appointment_date, time(23, 30))
     
@@ -135,7 +155,7 @@ def get_available_time_slots(barber, appointment_date, service_duration):
     now = datetime.now()
     is_today = (appointment_date == now.date())
     
-    appointments = Appointment.objects.filter(barber=barber, date=appointment_date, status='Confirmed')
+    appointments = Appointment.objects.filter(barber=barber, date=appointment_date, status__in=['Confirmed', 'Pending'])
     exceptions = BarberException.objects.filter(barber=barber, date=appointment_date)
     
     while current_dt <= closing_dt:
@@ -145,15 +165,18 @@ def get_available_time_slots(barber, appointment_date, service_duration):
         
         is_available = True
         
+        # Exclude past hours if booking for today
         if is_today and current_dt.time() <= now.time():
             is_available = False
             
+        # Check against existing appointments
         if is_available:
             for appt in appointments:
                 if not (slot_end_time <= appt.start_time or slot_start_time >= appt.end_time):
                     is_available = False
                     break
                 
+        # Check against barber breaks
         if is_available:
             for exc in exceptions:
                 if not (slot_end_time <= exc.start_time or slot_start_time >= exc.end_time):

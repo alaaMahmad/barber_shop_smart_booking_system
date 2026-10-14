@@ -47,6 +47,28 @@
         </p>
       </div>
 
+      <!-- Django Messages Alerts -->
+      {% if messages %}
+      <div class="row justify-content-center mb-4">
+        <div class="col-lg-12">
+          {% for message in messages %}
+          <div
+            class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} alert-dismissible fade show shadow-sm text-dark fw-bold"
+            role="alert"
+          >
+            {{ message }}
+            <button
+              type="button"
+              class="btn-close"
+              data-bs-dismiss="alert"
+              aria-label="Close"
+            ></button>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
       <!-- Add Time Off / Break Section -->
       <div class="barber-card p-4 shadow-lg mb-4">
         <h4 class="barber-title mb-3">Add Time Off / Break</h4>
@@ -60,28 +82,34 @@
             <label class="form-label text-light small">Date</label>
             <input
               type="date"
+              id="exception-date"
               name="date"
               class="form-control bg-dark text-light border-secondary"
+              min="{{ min_date }}"
               required
             />
           </div>
           <div class="col-md-3">
             <label class="form-label text-light small">Start Time</label>
-            <input
-              type="time"
+            <select
+              id="start-time-select"
               name="start_time"
               class="form-control bg-dark text-light border-secondary"
               required
-            />
+            >
+              <option value="">Select date first...</option>
+            </select>
           </div>
           <div class="col-md-3">
             <label class="form-label text-light small">End Time</label>
-            <input
-              type="time"
+            <select
+              id="end-time-select"
               name="end_time"
               class="form-control bg-dark text-light border-secondary"
               required
-            />
+            >
+              <option value="">Select date first...</option>
+            </select>
           </div>
           <div class="col-md-3">
             <label class="form-label text-light small">Reason (Optional)</label>
@@ -101,6 +129,7 @@
       </div>
 
       <!-- Your Scheduled Time Off & Breaks Table -->
+      <!-- Your Scheduled Time Off & Breaks Table -->
       <div class="barber-card p-4 shadow-lg mb-4">
         <h4 class="barber-title mb-4">Your Scheduled Time Off & Breaks</h4>
         <div class="table-responsive">
@@ -111,19 +140,40 @@
                 <th scope="col">Start Time</th>
                 <th scope="col">End Time</th>
                 <th scope="col">Reason</th>
+                <th scope="col" class="text-center">Actions</th>
               </tr>
             </thead>
             <tbody>
               {% for exc in exceptions %}
               <tr>
                 <td>{{ exc.date }}</td>
-                <td>{{ exc.start_time }}</td>
-                <td>{{ exc.end_time }}</td>
+                <td>{{ exc.start_time|time:"h:i A" }}</td>
+                <td>{{ exc.end_time|time:"h:i A" }}</td>
                 <td>{{ exc.reason|default:"Break / Time Off" }}</td>
+                <td class="text-center">
+                  <form
+                    action="{% url 'delete_barber_exception' exc.id %}"
+                    method="POST"
+                    class="d-inline"
+                  >
+                    {% csrf_token %}
+                    <button
+                      type="submit"
+                      class="btn btn-outline-danger btn-sm"
+                      onclick="
+                        return confirm(
+                          'Are you sure you want to cancel this break?',
+                        );
+                      "
+                    >
+                      Cancel
+                    </button>
+                  </form>
+                </td>
               </tr>
               {% empty %}
               <tr>
-                <td colspan="4" class="text-center text-light opacity-75 py-3">
+                <td colspan="5" class="text-center text-light opacity-75 py-3">
                   No time off or breaks scheduled.
                 </td>
               </tr>
@@ -145,6 +195,7 @@
                 <th scope="col">Date</th>
                 <th scope="col">Time</th>
                 <th scope="col">Status</th>
+                <th scope="col" class="text-center">Actions</th>
               </tr>
             </thead>
             <tbody>
@@ -155,16 +206,64 @@
                 </td>
                 <td>{{ appt.service.name }}</td>
                 <td>{{ appt.date }}</td>
-                <td>{{ appt.start_time }}</td>
+                <td>{{ appt.start_time|time:"h:i A" }}</td>
                 <td>
-                  <span class="badge bg-success"
-                    >{{ appt.status|default:"Confirmed" }}</span
+                  {% if appt.status == 'Pending' %}
+                  <span class="badge bg-warning text-dark">Pending</span>
+                  {% elif appt.status == 'Confirmed' %}
+                  <span class="badge bg-success">Confirmed</span>
+                  {% else %}
+                  <span class="badge bg-danger">Cancelled</span>
+                  {% endif %}
+                </td>
+                <td class="text-center">
+                  <form
+                    action="{% url 'update_appointment_status' appt.id %}"
+                    method="POST"
+                    class="d-inline"
                   >
+                    {% csrf_token %} {% if appt.status == 'Pending' %}
+                    <button
+                      type="submit"
+                      name="action"
+                      value="confirm"
+                      class="btn btn-success btn-sm me-1"
+                    >
+                      Approve
+                    </button>
+                    <button
+                      type="submit"
+                      name="action"
+                      value="cancel"
+                      class="btn btn-outline-danger btn-sm"
+                    >
+                      Reject
+                    </button>
+                    {% elif appt.status == 'Confirmed' %}
+                    <button
+                      type="submit"
+                      name="action"
+                      value="cancel"
+                      class="btn btn-outline-danger btn-sm"
+                    >
+                      Cancel
+                    </button>
+                    {% else %}
+                    <button
+                      type="submit"
+                      name="action"
+                      value="confirm"
+                      class="btn btn-outline-success btn-sm"
+                    >
+                      Reapprove
+                    </button>
+                    {% endif %}
+                  </form>
                 </td>
               </tr>
               {% empty %}
               <tr>
-                <td colspan="5" class="text-center text-light opacity-75 py-3">
+                <td colspan="6" class="text-center text-light opacity-75 py-3">
                   No appointments assigned yet.
                 </td>
               </tr>
@@ -174,6 +273,56 @@
         </div>
       </div>
     </div>
+
+    <!-- AJAX Script to Fetch Dynamic Time Slots for Breaks -->
+    <script>
+      document
+        .getElementById("exception-date")
+        .addEventListener("change", function () {
+          const selectedDate = this.value;
+          const startTimeSelect = document.getElementById("start-time-select");
+          const endTimeSelect = document.getElementById("end-time-select");
+
+          if (!selectedDate) return;
+
+          // Reset dropdowns
+          startTimeSelect.innerHTML =
+            '<option value="">Loading slots...</option>';
+          endTimeSelect.innerHTML =
+            '<option value="">Loading slots...</option>';
+
+          fetch(
+            `{% url 'get_barber_exception_slots_ajax' %}?date=${selectedDate}`,
+          )
+            .then((response) => response.json())
+            .then((data) => {
+              startTimeSelect.innerHTML =
+                '<option value="">Select start time...</option>';
+              data.start_slots.forEach((slot) => {
+                const opt = document.createElement("option");
+                opt.value = slot.value;
+                opt.textContent = slot.display;
+                startTimeSelect.appendChild(opt);
+              });
+
+              endTimeSelect.innerHTML =
+                '<option value="">Select end time...</option>';
+              data.end_slots.forEach((slot) => {
+                const opt = document.createElement("option");
+                opt.value = slot.value;
+                opt.textContent = slot.display;
+                endTimeSelect.appendChild(opt);
+              });
+            })
+            .catch((error) => {
+              console.error("Error fetching slots:", error);
+              startTimeSelect.innerHTML =
+                '<option value="">Error loading slots</option>';
+              endTimeSelect.innerHTML =
+                '<option value="">Error loading slots</option>';
+            });
+        });
+    </script>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script src="{% static 'js/script.js' %}"></script>
