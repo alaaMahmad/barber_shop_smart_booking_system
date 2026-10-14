@@ -1,6 +1,7 @@
 from django.db import models
 import re
 import bcrypt
+from datetime import datetime, timedelta
 
 class UserManager(models.Manager):
     def register_validator(self, postData):
@@ -88,3 +89,21 @@ def get_user_by_email(email):
 
 def get_user_by_id(user_id):
     return User.objects.get(id=user_id)
+
+def is_time_slot_available(barber, date, start_time, duration_minutes):
+    # Calculate the end time based on the service duration
+    start_dt = datetime.combine(date, start_time)
+    end_dt = start_dt + timedelta(minutes=duration_minutes)
+    end_time = end_dt.time()
+    
+    # Check if there is any overlapping appointment for the same barber on the same day
+    conflicting_appointments = Appointment.objects.filter(
+        barber=barber,
+        date=date,
+        status='Confirmed'
+    ).filter(
+        start_time__lt=end_time,
+        end_time__gt=start_time
+    )
+    
+    return not conflicting_appointments.exists()

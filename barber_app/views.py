@@ -1,4 +1,5 @@
 from django.shortcuts import render, redirect
+from datetime import date, datetime, timedelta
 from django.contrib import messages
 import bcrypt
 from . import models
@@ -86,3 +87,50 @@ def admin_dashboard(request):
     if 'user_id' not in request.session or request.session.get('role') != 'admin':
         return redirect('landing')
     return render(request, 'dashboard_admin.html')
+
+def book_appointment(request):
+    if request.method == 'POST':
+        # Retrieve form data submitted by the customer
+        customer_id = request.session.get('user_id')
+        barber_id = request.POST.get('barber_id')
+        service_id = request.POST.get('service_id')
+        appointment_date_str = request.POST.get('date')
+        start_time_str = request.POST.get('start_time')
+        
+        # Basic validation for required fields
+        if not barber_id or not service_id or not appointment_date_str or not start_time_str:
+            messages.error(request, "All booking fields are required.")
+            return redirect('customer_dashboard')
+            
+        customer = models.User.objects.get(id=customer_id)
+        barber = models.Barber.objects.get(id=barber_id)
+        service = models.Service.objects.get(id=service_id)
+        
+        appointment_date = datetime.strptime(appointment_date_str, '%Y-%m-%d').date()
+        start_time = datetime.strptime(start_time_str, '%H:%M').time()
+        
+        # Check if the time slot is available using our helper function from models
+        if not models.check_time_slot_availability(barber, appointment_date, start_time, service.duration_minutes):
+            messages.error(request, "This time slot is already booked or overlaps with another appointment.")
+            return redirect('customer_dashboard')
+            
+        # Calculate end time
+        start_dt = datetime.combine(appointment_date, start_time)
+        end_dt = start_dt + timedelta(minutes=service.duration_minutes)
+        end_time = end_dt.time()
+        
+        # Create and save the new appointment in MySQL
+        models.Appointment.objects.create(
+            customer=customer,
+            barber=barber,
+            service=service,
+            date=appointment_date,
+            start_time=start_time,
+            end_time=end_time,
+            status='Confirmed'
+        )
+        
+        messages.success(request, "Appointment booked successfully!")
+        return redirect('customer_dashboard')
+        
+    return redirect('customer_dashboard')
