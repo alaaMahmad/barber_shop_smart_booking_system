@@ -71,7 +71,14 @@ class Appointment(models.Model):
 class BarberException(models.Model):
     barber = models.ForeignKey(Barber, related_name="exceptions", on_delete=models.CASCADE)
     date = models.DateField()
-    reason = models.CharField(max_length=255, blank=True)
+    start_time = models.TimeField()
+    end_time = models.TimeField()
+    reason = models.CharField(max_length=255, blank=True, null=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f"{self.barber.user.first_name} - {self.date} ({self.start_time} to {self.end_time})"
 
 # Helper Functions
 def add_user(data, pw_hash):
