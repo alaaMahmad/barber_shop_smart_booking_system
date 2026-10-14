@@ -68,6 +68,7 @@ def customer_dashboard(request):
     context = {
         'logged_user': models.get_user_by_id(request.session['user_id']),
         'services': models.Service.objects.all(),
+        'barbers': models.Barber.objects.all(),
     }
     return render(request, 'dashboard_customer.html', context)
 

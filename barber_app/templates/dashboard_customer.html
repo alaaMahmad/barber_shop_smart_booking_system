@@ -12,11 +12,9 @@
     <link rel="stylesheet" href="{% static 'css/style.css' %}" />
   </head>
   <body class="d-flex flex-column min-vh-100 bg-dark text-light">
-    <!-- Included Navbar Component -->
     {% include 'includes/navbar.html' %}
 
     <div class="container pb-5 flex-grow-1">
-      <!-- Hero Header -->
       <div class="text-center mb-5">
         <h1 class="barber-title display-6">Book Your Appointment</h1>
         <p class="barber-subtitle text-light opacity-75">
@@ -25,112 +23,66 @@
       </div>
 
       <div class="row g-4">
-        <!-- Services Section -->
+        <!-- Dynamic Services Section -->
         <div class="col-lg-8">
           <h4 class="barber-title mb-3">1. Select Service</h4>
           <div class="row g-3">
+            {% for service in services %}
             <div class="col-md-6">
-              <div class="barber-card p-3 shadow-sm h-100 border-gold">
-                <h5 class="text-light">Beard Line-up</h5>
+              <div class="barber-card p-3 shadow-sm h-100">
+                <h5 class="text-light">{{ service.name }}</h5>
                 <p
                   class="text-light opacity-75 small mb-2"
                   style="color: #cccccc !important"
                 >
-                  Duration: 30 mins
+                  Duration: {{ service.duration_minutes }} mins
                 </p>
                 <div
                   class="d-flex justify-content-between align-items-center mt-2"
                 >
-                  <span class="fs-5 fw-bold barber-title">$15</span>
+                  <span class="fs-5 fw-bold barber-title"
+                    >${{ service.price }}</span
+                  >
                   <input
                     type="radio"
                     name="service"
+                    value="{{ service.id }}"
                     class="form-check-input"
-                    checked
+                    {%
+                    if
+                    forloop.first
+                    %}checked{%
+                    endif
+                    %}
                   />
                 </div>
               </div>
             </div>
-            <div class="col-md-6">
-              <div class="barber-card p-3 shadow-sm h-100">
-                <h5 class="text-light">Beard Trim</h5>
-                <p
-                  class="text-light opacity-75 small mb-2"
-                  style="color: #cccccc !important"
-                >
-                  Duration: 30 mins
-                </p>
-                <div
-                  class="d-flex justify-content-between align-items-center mt-2"
-                >
-                  <span class="fs-5 fw-bold barber-title">$20</span>
-                  <input type="radio" name="service" class="form-check-input" />
-                </div>
-              </div>
-            </div>
-            <div class="col-md-6">
-              <div class="barber-card p-3 shadow-sm h-100">
-                <h5 class="text-light">Beard & Haircut</h5>
-                <p
-                  class="text-light opacity-75 small mb-2"
-                  style="color: #cccccc !important"
-                >
-                  Duration: 60 mins
-                </p>
-                <div
-                  class="d-flex justify-content-between align-items-center mt-2"
-                >
-                  <span class="fs-5 fw-bold barber-title">$35</span>
-                  <input type="radio" name="service" class="form-check-input" />
-                </div>
-              </div>
-            </div>
-            <div class="col-md-6">
-              <div class="barber-card p-3 shadow-sm h-100">
-                <h5 class="text-light">Facial Treatment + Full Style</h5>
-                <p
-                  class="text-light opacity-75 small mb-2"
-                  style="color: #cccccc !important"
-                >
-                  Duration: 90 mins
-                </p>
-                <div
-                  class="d-flex justify-content-between align-items-center mt-2"
-                >
-                  <span class="fs-5 fw-bold barber-title">$50</span>
-                  <input type="radio" name="service" class="form-check-input" />
-                </div>
-              </div>
-            </div>
+            {% empty %}
+            <p class="text-muted">No services available right now.</p>
+            {% endfor %}
           </div>
 
-          <!-- Barber Selection -->
+          <!-- Dynamic Barbers Section -->
           <h4 class="barber-title mt-5 mb-3">2. Choose Barber</h4>
           <div class="row g-3">
+            {% for barber in barbers %}
             <div class="col-md-4">
               <div class="barber-card p-3 text-center">
-                <h6 class="text-light mb-1">Ahmad</h6>
+                <h6 class="text-light mb-1">
+                  {{ barber.user.first_name }} {{ barber.user.last_name }}
+                </h6>
                 <small
                   class="text-light opacity-75"
                   style="color: #cccccc !important"
-                  >Master Stylist</small
+                  >{{ barber.specialty }}</small
                 >
                 <button class="btn btn-gold btn-sm w-100 mt-3">Select</button>
               </div>
             </div>
-            <div class="col-md-4">
-              <div class="barber-card p-3 text-center">
-                <h6 class="text-light mb-1">Mohammad</h6>
-                <small
-                  class="text-light opacity-75"
-                  style="color: #cccccc !important"
-                  >Beard Specialist</small
-                >
-                <button class="btn btn-outline-warning btn-sm w-100 mt-3">
-                  Select
-                </button>
-              </div>
-            </div>
+            {% empty %}
+            <p class="text-muted">No barbers available right now.</p>
+            {% endfor %}
           </div>
         </div>
 
@@ -140,19 +92,19 @@
             <h4 class="barber-title mb-4 border-bottom border-secondary pb-2">
               Booking Summary
             </h4>
-            <p class="text-light"><strong>Service:</strong> Beard & Haircut</p>
-            <p class="text-light"><strong>Barber:</strong> Ahmad</p>
-            <p class="text-light"><strong>Date:</strong> Today</p>
             <p class="text-light">
-              <strong>Time Slot:</strong> 02:30 PM - 03:30 PM
+              <strong>Customer:</strong> {{ logged_user.first_name }}
+              {{logged_user.last_name }}
+            </p>
+            <p class="text-light">
+              <strong>Service:</strong>
+              <span id="summary-service">Select a service</span>
+            </p>
+            <p class="text-light">
+              <strong>Barber:</strong>
+              <span id="summary-barber">Select a barber</span>
             </p>
             <hr class="border-secondary" />
-            <div
-              class="d-flex justify-content-between fs-5 fw-bold text-light mb-4"
-            >
-              <span>Total:</span>
-              <span class="barber-title">$35</span>
-            </div>
             <button class="btn btn-gold w-100 py-2 fs-6">
               Confirm Appointment
             </button>
@@ -161,13 +113,6 @@
       </div>
     </div>
 
-    <!-- Included AI Chatbot Widget -->
-    {% include 'includes/ai_chatbot_widget.html' %}
-
-    <!-- Included Footer Component -->
-    {% include 'includes/footer.html' %}
-
-    <!-- Bootstrap JS CDN -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script src="{% static 'js/script.js' %}"></script>
   </body>
