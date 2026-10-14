@@ -5,8 +5,8 @@ from . import models
 
 def landing_page(request):
     if 'user_id' in request.session:
-        return redirect('/dashboard')
-    return render(request, 'barber_app/landing.html') # أو اسم قالب صفحة الترحيب لديك
+        return redirect('/dashboard/customer')
+    return render(request, 'login.html')  
 
 def register(request):
     if request.method == 'POST':
@@ -63,4 +63,4 @@ def customer_dashboard(request):
         'logged_user': models.get_user_by_id(request.session['user_id']),
         'services': models.Service.objects.all(),
     }
-    return render(request, 'barber_app/dashboard_customer.html', context)
+    return render(request, 'dashboard_customer.html', context)
