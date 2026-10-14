@@ -98,12 +98,11 @@ def get_user_by_id(user_id):
     return User.objects.get(id=user_id)
 
 def check_time_slot_availability(barber, date, start_time, duration_minutes):
-    # Calculate the end time based on the service duration
     start_dt = datetime.combine(date, start_time)
     end_dt = start_dt + timedelta(minutes=duration_minutes)
     end_time = end_dt.time()
     
-    # Check if there is any overlapping appointment for the same barber on the same day
+    # Check conflicting appointments
     conflicting_appointments = Appointment.objects.filter(
         barber=barber,
         date=date,
@@ -113,4 +112,13 @@ def check_time_slot_availability(barber, date, start_time, duration_minutes):
         end_time__gt=start_time
     )
     
-    return not conflicting_appointments.exists()
+    # Check conflicting barber exceptions (breaks, days off)
+    conflicting_exceptions = BarberException.objects.filter(
+        barber=barber,
+        date=date
+    ).filter(
+        start_time__lt=end_time,
+        end_time__gt=start_time
+    )
+    
+    return not conflicting_appointments.exists() and not conflicting_exceptions.exists()
