@@ -9,7 +9,7 @@ urlpatterns = [
     path('dashboard/customer/', views.customer_dashboard, name='customer_dashboard'),
     path('book/appointment/', views.book_appointment, name='book_appointment'),
     path('customer/appointments/', views.customer_appointments, name='customer_appointments'),
-    path('barber/dashboard/', views.dashboard_barber, name='dashboard_barber'),
+    path('barber/dashboard/', views.barber_dashboard, name='barber_dashboard'),
     path('barber/exception/add/', views.add_barber_exception, name='add_barber_exception'),
     path('dashboard/admin/', views.admin_dashboard, name='admin_dashboard'),
 ]

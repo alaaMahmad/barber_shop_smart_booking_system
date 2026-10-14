@@ -50,12 +50,16 @@ class Barber(models.Model):
     user = models.OneToOneField(User, on_delete=models.CASCADE, related_name="barber_profile")
     bio = models.TextField(blank=True)
     specialty = models.CharField(max_length=100, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
 
 class Service(models.Model):
     name = models.CharField(max_length=100)
     price = models.DecimalField(max_digits=6, decimal_places=2)
     duration_minutes = models.IntegerField(default=30)
     description = models.TextField(blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
 
 class Appointment(models.Model):
     customer = models.ForeignKey(User, related_name="appointments", on_delete=models.CASCADE)
@@ -102,7 +106,6 @@ def check_time_slot_availability(barber, date, start_time, duration_minutes):
     end_dt = start_dt + timedelta(minutes=duration_minutes)
     end_time = end_dt.time()
     
-    # Check conflicting appointments
     conflicting_appointments = Appointment.objects.filter(
         barber=barber,
         date=date,
@@ -112,7 +115,6 @@ def check_time_slot_availability(barber, date, start_time, duration_minutes):
         end_time__gt=start_time
     )
     
-    # Check conflicting barber exceptions (breaks, days off)
     conflicting_exceptions = BarberException.objects.filter(
         barber=barber,
         date=date

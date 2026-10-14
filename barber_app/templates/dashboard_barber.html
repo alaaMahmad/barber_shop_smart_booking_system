@@ -18,8 +18,9 @@
       <div class="text-center mb-5">
         <h1 class="barber-title display-6">Barber Portal Dashboard</h1>
         <p class="barber-subtitle text-light opacity-75">
-          Welcome, {{ barber.user.first_name }} {{ barber.user.last_name }} ({{
-          barber.specialty }})
+          Welcome, {{ barber.user.first_name }} {{ barber.user.last_name }}
+          <!---->
+          {% if barber.specialty %}({{ barber.specialty }}){% endif %}
         </p>
       </div>
 
@@ -96,14 +97,16 @@
                   {% for appointment in appointments %}
                   <tr>
                     <td>
-                      {{ appointment.customer.first_name }} {{
-                      appointment.customer.last_name }}
+                      {{ appointment.customer.first_name }}
+                      <!---->
+                      {{ appointment.customer.last_name }}
                     </td>
                     <td>{{ appointment.service.name }}</td>
                     <td>{{ appointment.date|date:"M. d, Y" }}</td>
                     <td>
-                      {{ appointment.start_time|time:"h:i A" }} - {{
-                      appointment.end_time|time:"h:i A" }}
+                      {{ appointment.start_time|time:"h:i A" }} -
+                      <!---->
+                      {{ appointment.end_time|time:"h:i A" }}
                     </td>
                     <td>
                       <span class="badge bg-warning text-dark"
