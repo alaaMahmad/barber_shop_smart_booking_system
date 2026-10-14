@@ -219,3 +219,42 @@ def add_service_admin(request):
         )
         messages.success(request, "Service added successfully!")
     return redirect('admin_dashboard')
+
+def add_barber_admin(request):
+    if 'user_id' not in request.session or request.session.get('role') != 'admin':
+        return redirect('landing')
+    
+    if request.method == 'POST':
+        first_name = request.POST.get('first_name')
+        last_name = request.POST.get('last_name')
+        email = request.POST.get('email')
+        password = request.POST.get('password')
+        specialty = request.POST.get('specialty', 'Professional Barber')
+        bio = request.POST.get('bio', 'Professional barber at Classic Cuts.')
+        
+        if not first_name or not last_name or not email or not password:
+            messages.error(request, "All required fields for the barber must be filled.")
+            return redirect('admin_dashboard')
+            
+        if models.User.objects.filter(email=email).exists():
+            messages.error(request, "Email already exists for another user.")
+            return redirect('admin_dashboard')
+            
+        pw_hash = bcrypt.hashpw(password.encode(), bcrypt.gensalt()).decode()
+        
+        user = models.User.objects.create(
+            first_name=first_name,
+            last_name=last_name,
+            email=email,
+            password=pw_hash,
+            role='barber'
+        )
+        
+        models.Barber.objects.create(
+            user=user,
+            specialty=specialty,
+            bio=bio
+        )
+        
+        messages.success(request, "Barber added successfully!")
+    return redirect('admin_dashboard')

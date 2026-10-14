@@ -13,4 +13,5 @@ urlpatterns = [
     path('barber/exception/add/', views.add_barber_exception, name='add_barber_exception'),
     path('dashboard/admin/', views.admin_dashboard, name='admin_dashboard'),
     path('dashboard/admin/service/add/', views.add_service_admin, name='add_service_admin'),
+    path('dashboard/admin/barber/add/', views.add_barber_admin, name='add_barber_admin'),
 ]
