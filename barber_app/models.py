@@ -1,6 +1,5 @@
 from django.db import models
 import re
-from datetime import datetime, date
 import bcrypt
 
 class UserManager(models.Manager):
@@ -26,8 +25,8 @@ class UserManager(models.Manager):
         if len(postData.get('password', '')) < 8:
             errors["password_len"] = "Password minimum 8 characters."
             
-        if postData.get('password') != postData.get('confirm_pw'):
-            errors["pw_match"] = "PW and Confirm PW must match."
+        if postData.get('password') != postData.get('confirm_password'):
+            errors["pw_match"] = "Password and Confirm Password must match."
             
         return errors
 
@@ -73,7 +72,7 @@ class BarberException(models.Model):
     date = models.DateField()
     reason = models.CharField(max_length=255, blank=True)
 
-# Helper Database Functions
+# Helper Functions
 def add_user(data, pw_hash):
     return User.objects.create(
         first_name=data['first_name'],

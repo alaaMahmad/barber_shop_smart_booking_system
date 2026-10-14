@@ -5,8 +5,14 @@ from . import models
 
 def landing_page(request):
     if 'user_id' in request.session:
-        return redirect('/dashboard/customer')
-    return render(request, 'login.html')  
+        role = request.session.get('role')
+        if role == 'customer':
+            return redirect('customer_dashboard')
+        elif role == 'barber':
+            return redirect('barber_dashboard')
+        elif role == 'admin':
+            return redirect('admin_dashboard')
+    return render(request, 'login.html')
 
 def register(request):
     if request.method == 'POST':
@@ -14,7 +20,7 @@ def register(request):
         if errors:
             for key, value in errors.items():
                 messages.error(request, value)
-            return redirect('/')
+            return redirect('register')
         
         pw_hash = bcrypt.hashpw(request.POST['password'].encode(), bcrypt.gensalt()).decode()
         
@@ -24,13 +30,13 @@ def register(request):
         request.session['role'] = user.role
         
         if user.role == 'customer':
-            return redirect('/dashboard/customer')
+            return redirect('customer_dashboard')
         elif user.role == 'barber':
-            return redirect('/dashboard/barber')
+            return redirect('barber_dashboard')
         else:
-            return redirect('/dashboard/admin')
+            return redirect('admin_dashboard')
             
-    return redirect('/')
+    return render(request, 'register.html')
 
 def login(request):
     if request.method == 'POST':
@@ -41,26 +47,41 @@ def login(request):
             request.session['role'] = user.role
             
             if user.role == 'customer':
-                return redirect('/dashboard/customer')
+                return redirect('customer_dashboard')
             elif user.role == 'barber':
-                return redirect('/dashboard/barber')
+                return redirect('barber_dashboard')
             else:
-                return redirect('/dashboard/admin')
+                return redirect('admin_dashboard')
         
         messages.error(request, "Invalid email or password.")
-        return redirect('/')
-    return redirect('/')
+        return redirect('landing')
+    return redirect('landing')
 
 def logout(request):
     request.session.flush()
-    return redirect('/')
+    return redirect('landing')
 
 def customer_dashboard(request):
     if 'user_id' not in request.session or request.session.get('role') != 'customer':
-        return redirect('/')
+        return redirect('landing')
     
     context = {
         'logged_user': models.get_user_by_id(request.session['user_id']),
         'services': models.Service.objects.all(),
     }
     return render(request, 'dashboard_customer.html', context)
+
+def customer_appointments(request):
+    if 'user_id' not in request.session or request.session.get('role') != 'customer':
+        return redirect('landing')
+    return render(request, 'customer_appointments.html')
+
+def barber_dashboard(request):
+    if 'user_id' not in request.session or request.session.get('role') != 'barber':
+        return redirect('landing')
+    return render(request, 'dashboard_barber.html')
+
+def admin_dashboard(request):
+    if 'user_id' not in request.session or request.session.get('role') != 'admin':
+        return redirect('landing')
+    return render(request, 'dashboard_admin.html')
