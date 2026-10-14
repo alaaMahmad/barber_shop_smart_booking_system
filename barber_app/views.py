@@ -163,3 +163,25 @@ def dashboard_barber(request):
         'appointments': appointments,
     }
     return render(request, 'dashboard_barber.html', context)
+
+def add_barber_exception(request):
+    if 'barber_id' not in request.session:
+        return redirect('login')
+    
+    if request.method == 'POST':
+        barber = models.Barber.objects.get(id=request.session['barber_id'])
+        date = request.POST.get('date')
+        start_time = request.POST.get('start_time')
+        end_time = request.POST.get('end_time')
+        reason = request.POST.get('reason', '')
+        
+        models.BarberException.objects.create(
+            barber=barber,
+            date=date,
+            start_time=start_time,
+            end_time=end_time,
+            reason=reason
+        )
+        return redirect('dashboard_barber')
+        
+    return redirect('dashboard_barber')
