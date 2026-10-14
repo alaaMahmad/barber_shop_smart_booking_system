@@ -141,15 +141,22 @@ def barber_dashboard(request):
     if 'user_id' not in request.session or request.session.get('role') != 'barber':
         return redirect('landing')
     
-    user = models.User.objects.get(id=request.session['user_id'])
-    barber, created = models.Barber.objects.get_or_create(
-        user=user,
-        defaults={'specialty': 'General Barber', 'bio': 'Professional barber.'}
-    )
-    appointments = models.Appointment.objects.filter(barber=barber).order_by('date', 'start_time')
-    
+    try:
+        user = models.User.objects.get(id=request.session['user_id'])
+        barber = models.Barber.objects.get(user=user)
+        
+        exceptions = models.BarberException.objects.filter(barber=barber).order_by('-date', '-start_time')
+
+        appointments = models.Appointment.objects.filter(barber=barber).order_by('date', 'start_time')
+        
+    except (models.User.DoesNotExist, models.Barber.DoesNotExist):
+        messages.error(request, "Barber profile not found.")
+        return redirect('logout')
+        
     context = {
+        'user': user,
         'barber': barber,
+        'exceptions': exceptions,
         'appointments': appointments,
     }
     return render(request, 'dashboard_barber.html', context)
@@ -159,22 +166,28 @@ def add_barber_exception(request):
         return redirect('landing')
     
     if request.method == 'POST':
-        user = models.User.objects.get(id=request.session['user_id'])
-        barber = models.Barber.objects.get(user=user)
         date = request.POST.get('date')
         start_time = request.POST.get('start_time')
         end_time = request.POST.get('end_time')
-        reason = request.POST.get('reason', '')
+        reason = request.POST.get('reason', 'Break / Time Off')
         
-        models.BarberException.objects.create(
-            barber=barber,
-            date=date,
-            start_time=start_time,
-            end_time=end_time,
-            reason=reason
-        )
-        return redirect('barber_dashboard')
-        
+        if not date or not start_time or not end_time:
+            messages.error(request, "Date, start time, and end time are required.")
+            return redirect('barber_dashboard')
+            
+        try:
+            barber = models.Barber.objects.get(user_id=request.session['user_id'])
+            models.BarberException.objects.create(
+                barber=barber,
+                date=date,
+                start_time=start_time,
+                end_time=end_time,
+                reason=reason
+            )
+            messages.success(request, "Time off added successfully!")
+        except models.Barber.DoesNotExist:
+            messages.error(request, "Barber profile not found.")
+            
     return redirect('barber_dashboard')
 
 def admin_dashboard(request):

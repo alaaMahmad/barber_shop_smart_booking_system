@@ -11,20 +11,43 @@
     {% load static %}
     <link rel="stylesheet" href="{% static 'css/style.css' %}" />
   </head>
-  <body class="d-flex flex-column min-vh-100 bg-dark text-light">
-    {% include 'includes/navbar.html' %}
+  <body>
+    <!-- Navigation Bar -->
+    <nav
+      class="navbar navbar-expand-lg border-bottom border-secondary px-4 mb-4"
+      style="background-color: #1a1a1a"
+    >
+      <a class="navbar-brand barber-title fs-4" href="#">CLASSIC CUTS</a>
+      <div class="ms-auto d-flex align-items-center gap-3">
+        <a
+          href="{% url 'landing' %}"
+          class="text-light text-decoration-none small"
+          >Book Appointment</a
+        >
+        <span class="text-light">
+          Welcome,
+          <strong class="barber-title"
+            >{{ user.first_name }} {{ user.last_name }}</strong
+          >
+          <small class="text-muted"
+            >({{ barber.specialty|default:"Master Stylist" }})</small
+          >
+        </span>
+        <a href="{% url 'logout' %}" class="btn btn-outline-warning btn-sm"
+          >Logout</a
+        >
+      </div>
+    </nav>
 
-    <div class="container pb-5 flex-grow-1">
+    <div class="container pb-5">
       <div class="text-center mb-5">
-        <h1 class="barber-title display-6">Barber Portal Dashboard</h1>
-        <p class="barber-subtitle text-light opacity-75">
-          Welcome, {{ barber.user.first_name }} {{ barber.user.last_name }}
-          <!---->
-          {% if barber.specialty %}({{ barber.specialty }}){% endif %}
+        <h1 class="barber-title display-5">Barber Portal Dashboard</h1>
+        <p class="text-light opacity-75">
+          Manage your schedule, breaks, and assigned appointments.
         </p>
       </div>
 
-      <!-- Add Exception / Time Off Section -->
+      <!-- Add Time Off / Break Section -->
       <div class="barber-card p-4 shadow-lg mb-4">
         <h4 class="barber-title mb-3">Add Time Off / Break</h4>
         <form
@@ -70,61 +93,84 @@
             />
           </div>
           <div class="col-12 text-end">
-            <button type="submit" class="btn btn-gold px-4">
+            <button type="submit" class="btn btn-gold px-4 btn-sm">
               Add Exception
             </button>
           </div>
         </form>
       </div>
 
-      <!-- Assigned Appointments Section -->
-      <div class="row">
-        <div class="col-12">
-          <div class="barber-card p-4 shadow-lg">
-            <h4 class="barber-title mb-4">Your Assigned Appointments</h4>
-            <div class="table-responsive">
-              <table class="table table-dark table-hover align-middle">
-                <thead>
-                  <tr>
-                    <th>Customer</th>
-                    <th>Service</th>
-                    <th>Date</th>
-                    <th>Time</th>
-                    <th>Status</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {% for appointment in appointments %}
-                  <tr>
-                    <td>
-                      {{ appointment.customer.first_name }}
-                      <!---->
-                      {{ appointment.customer.last_name }}
-                    </td>
-                    <td>{{ appointment.service.name }}</td>
-                    <td>{{ appointment.date|date:"M. d, Y" }}</td>
-                    <td>
-                      {{ appointment.start_time|time:"h:i A" }} -
-                      <!---->
-                      {{ appointment.end_time|time:"h:i A" }}
-                    </td>
-                    <td>
-                      <span class="badge bg-warning text-dark"
-                        >{{ appointment.status }}</span
-                      >
-                    </td>
-                  </tr>
-                  {% empty %}
-                  <tr>
-                    <td colspan="5" class="text-center text-muted py-4">
-                      No appointments assigned to you yet.
-                    </td>
-                  </tr>
-                  {% endfor %}
-                </tbody>
-              </table>
-            </div>
-          </div>
+      <!-- Your Scheduled Time Off & Breaks Table -->
+      <div class="barber-card p-4 shadow-lg mb-4">
+        <h4 class="barber-title mb-4">Your Scheduled Time Off & Breaks</h4>
+        <div class="table-responsive">
+          <table class="table table-dark table-hover align-middle mb-0">
+            <thead>
+              <tr>
+                <th scope="col">Date</th>
+                <th scope="col">Start Time</th>
+                <th scope="col">End Time</th>
+                <th scope="col">Reason</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for exc in exceptions %}
+              <tr>
+                <td>{{ exc.date }}</td>
+                <td>{{ exc.start_time }}</td>
+                <td>{{ exc.end_time }}</td>
+                <td>{{ exc.reason|default:"Break / Time Off" }}</td>
+              </tr>
+              {% empty %}
+              <tr>
+                <td colspan="4" class="text-center text-light opacity-75 py-3">
+                  No time off or breaks scheduled.
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Your Assigned Appointments Section -->
+      <div class="barber-card p-4 shadow-lg">
+        <h4 class="barber-title mb-4">Your Assigned Appointments</h4>
+        <div class="table-responsive">
+          <table class="table table-dark table-hover align-middle mb-0">
+            <thead>
+              <tr>
+                <th scope="col">Customer</th>
+                <th scope="col">Service</th>
+                <th scope="col">Date</th>
+                <th scope="col">Time</th>
+                <th scope="col">Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for appt in appointments %}
+              <tr>
+                <td>
+                  {{ appt.customer.first_name }} {{ appt.customer.last_name }}
+                </td>
+                <td>{{ appt.service.name }}</td>
+                <td>{{ appt.date }}</td>
+                <td>{{ appt.start_time }}</td>
+                <td>
+                  <span class="badge bg-success"
+                    >{{ appt.status|default:"Confirmed" }}</span
+                  >
+                </td>
+              </tr>
+              {% empty %}
+              <tr>
+                <td colspan="5" class="text-center text-light opacity-75 py-3">
+                  No appointments assigned yet.
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
         </div>
       </div>
     </div>
