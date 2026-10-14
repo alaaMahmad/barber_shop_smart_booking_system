@@ -148,3 +148,18 @@ def customer_appointments(request):
         'appointments': appointments,
     }
     return render(request, 'customer_appointments.html', context)
+
+
+def dashboard_barber(request):
+    # Check if the barber is logged in via session
+    if 'barber_id' not in request.session:
+        return redirect('login')
+    
+    barber = models.Barber.objects.get(id=request.session['barber_id'])
+    appointments = models.Appointment.objects.filter(barber=barber).order_by('date', 'start_time')
+    
+    context = {
+        'barber': barber,
+        'appointments': appointments,
+    }
+    return render(request, 'dashboard_barber.html', context)

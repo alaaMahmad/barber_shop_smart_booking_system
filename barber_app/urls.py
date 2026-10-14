@@ -9,6 +9,6 @@ urlpatterns = [
     path('dashboard/customer/', views.customer_dashboard, name='customer_dashboard'),
     path('book/appointment/', views.book_appointment, name='book_appointment'),
     path('customer/appointments/', views.customer_appointments, name='customer_appointments'),
-    path('dashboard/barber/', views.barber_dashboard, name='barber_dashboard'),
+    path('barber/dashboard/', views.dashboard_barber, name='dashboard_barber'),
     path('dashboard/admin/', views.admin_dashboard, name='admin_dashboard'),
 ]

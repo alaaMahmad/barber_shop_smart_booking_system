@@ -11,114 +11,62 @@
     {% load static %}
     <link rel="stylesheet" href="{% static 'css/style.css' %}" />
   </head>
-  <body>
-    <!-- Navigation Bar -->
-    <nav
-      class="navbar navbar-expand-lg border-bottom border-secondary px-4 mb-4"
-      style="background-color: #1a1a1a"
-    >
-      <a class="navbar-brand barber-title fs-4" href="#">CLASSIC CUTS</a>
-      <div class="ms-auto d-flex align-items-center gap-3">
-        <span class="text-light"
-          >Barber: <strong class="barber-title">Ahmad</strong></span
-        >
-        <a href="#" class="btn btn-outline-warning btn-sm">Logout</a>
-      </div>
-    </nav>
+  <body class="d-flex flex-column min-vh-100 bg-dark text-light">
+    {% include 'includes/navbar.html' %}
 
-    <div class="container pb-5">
+    <div class="container pb-5 flex-grow-1">
       <div class="text-center mb-5">
-        <h1 class="barber-title display-6">Barber Daily Schedule</h1>
-        <p class="barber-subtitle">
-          Manage today's appointments and set availability
+        <h1 class="barber-title display-6">Barber Portal Dashboard</h1>
+        <p class="barber-subtitle text-light opacity-75">
+          Welcome, {{ barber.user.first_name }} {{ barber.user.last_name }} ({{
+          barber.specialty }})
         </p>
       </div>
 
-      <div class="row g-4">
-        <!-- Schedule List -->
-        <div class="col-lg-8">
-          <div class="barber-card p-4 shadow-lg mb-4">
-            <h4 class="barber-title mb-4">Today's Appointments</h4>
+      <div class="row">
+        <div class="col-12">
+          <div class="barber-card p-4 shadow-lg">
+            <h4 class="barber-title mb-4">Your Assigned Appointments</h4>
             <div class="table-responsive">
               <table class="table table-dark table-hover align-middle">
                 <thead>
-                  <tr class="text-warning">
+                  <tr>
                     <th>Customer</th>
                     <th>Service</th>
+                    <th>Date</th>
                     <th>Time</th>
                     <th>Status</th>
-                    <th>Action</th>
                   </tr>
                 </thead>
                 <tbody>
+                  {% for appointment in appointments %}
                   <tr>
-                    <td><strong>Alaa</strong></td>
-                    <td>Beard & Haircut</td>
-                    <td>02:30 PM - 03:30 PM</td>
                     <td>
-                      <span class="badge bg-warning text-dark">Confirmed</span>
+                      {{ appointment.customer.first_name }} {{
+                      appointment.customer.last_name }}
+                    </td>
+                    <td>{{ appointment.service.name }}</td>
+                    <td>{{ appointment.date|date:"M. d, Y" }}</td>
+                    <td>
+                      {{ appointment.start_time|time:"h:i A" }} - {{
+                      appointment.end_time|time:"h:i A" }}
                     </td>
                     <td>
-                      <button class="btn btn-sm btn-gold">Complete</button>
-                      <button class="btn btn-sm btn-outline-danger">
-                        Cancel
-                      </button>
+                      <span class="badge bg-warning text-dark"
+                        >{{ appointment.status }}</span
+                      >
                     </td>
                   </tr>
+                  {% empty %}
                   <tr>
-                    <td><strong>Mohammad</strong></td>
-                    <td>Beard Trim</td>
-                    <td>04:00 PM - 04:30 PM</td>
-                    <td><span class="badge bg-success">Completed</span></td>
-                    <td>
-                      <button class="btn btn-sm btn-secondary" disabled>
-                        Done
-                      </button>
+                    <td colspan="5" class="text-center text-muted py-4">
+                      No appointments assigned to you yet.
                     </td>
                   </tr>
+                  {% endfor %}
                 </tbody>
               </table>
             </div>
-          </div>
-        </div>
-
-        <!-- Manage Availability Sidebar with From/To DateTime -->
-        <div class="col-lg-4">
-          <div class="barber-card p-4 shadow-lg">
-            <h4 class="barber-title mb-4">Set Time Off / Exception</h4>
-            <form action="#" method="POST">
-              {% csrf_token %}
-              <div class="mb-3">
-                <label class="form-label text-light">From (Date & Time)</label>
-                <input
-                  type="datetime-local"
-                  class="form-control"
-                  name="start_datetime"
-                  required
-                />
-              </div>
-              <div class="mb-3">
-                <label class="form-label text-light">To (Date & Time)</label>
-                <input
-                  type="datetime-local"
-                  class="form-control"
-                  name="end_datetime"
-                  required
-                />
-              </div>
-              <div class="mb-3">
-                <label class="form-label text-light">Reason / Note</label>
-                <input
-                  type="text"
-                  class="form-control"
-                  name="reason"
-                  placeholder="e.g. Personal Leave"
-                />
-              </div>
-              <button type="button" class="btn btn-gold w-100">
-                Submit Exception
-              </button>
-            </form>
           </div>
         </div>
       </div>
