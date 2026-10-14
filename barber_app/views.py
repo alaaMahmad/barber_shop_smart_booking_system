@@ -76,10 +76,15 @@ def customer_dashboard(request):
     if 'user_id' not in request.session or request.session.get('role') != 'customer':
         return redirect('landing')
     
+    today = date.today()
+    tomorrow = today + timedelta(days=1)
+    
     context = {
         'logged_user': models.get_user_by_id(request.session['user_id']),
         'services': models.Service.objects.all(),
         'barbers': models.Barber.objects.all(),
+        'min_date': today.strftime('%Y-%m-%d'),
+        'max_date': tomorrow.strftime('%Y-%m-%d'),
     }
     return render(request, 'dashboard_customer.html', context)
 
@@ -91,12 +96,15 @@ def book_appointment(request):
     services = models.Service.objects.all()
     barbers = models.Barber.objects.all()
     
+    today = date.today()
+    tomorrow = today + timedelta(days=1)
+    
     selected_barber = None
     selected_service = None
     selected_date = None
     available_slots = []
     
-    # Step 1: Check available slots when customer selects barber, service, and date
+    # Step 1: Check available slots when customer selects barber, service, and date (GET)
     if request.method == 'GET' and 'barber_id' in request.GET and 'date' in request.GET:
         barber_id = request.GET.get('barber_id')
         service_id = request.GET.get('service_id')
@@ -104,17 +112,22 @@ def book_appointment(request):
         
         if barber_id and service_id and date_str:
             try:
-                selected_barber = models.Barber.objects.get(id=barber_id)
-                selected_service = models.Service.objects.get(id=service_id)
                 selected_date = datetime.strptime(date_str, '%Y-%m-%d').date()
                 
-                # Generate clean available slots excluding breaks and booked appointments
+                # Server-side validation for booking window (Today or Tomorrow only)
+                if selected_date < today or selected_date > tomorrow:
+                    messages.error(request, "Bookings are strictly restricted to Today or Tomorrow only.")
+                    return redirect('customer_dashboard')
+
+                selected_barber = models.Barber.objects.get(id=barber_id)
+                selected_service = models.Service.objects.get(id=service_id)
+                
                 available_slots = models.get_available_time_slots(selected_barber, selected_date, selected_service.duration_minutes)
             except (models.Barber.DoesNotExist, models.Service.DoesNotExist, ValueError):
                 pass
 
     # Step 2: Final confirmation (POST)
-    if request.method == 'POST':
+    elif request.method == 'POST':
         barber_id = request.POST.get('barber_id')
         service_id = request.POST.get('service_id')
         appointment_date_str = request.POST.get('date')
@@ -122,16 +135,22 @@ def book_appointment(request):
         
         if not barber_id or not service_id or not appointment_date_str or not start_time_str:
             messages.error(request, "All booking fields are required.")
-            return redirect('book_appointment')
+            return redirect('customer_dashboard')
             
+        appointment_date = datetime.strptime(appointment_date_str, '%Y-%m-%d').date()
+        
+        # Server-side validation on POST
+        if appointment_date < today or appointment_date > tomorrow:
+            messages.error(request, "Invalid booking date selected. Only Today and Tomorrow are allowed.")
+            return redirect('customer_dashboard')
+
         barber = models.Barber.objects.get(id=barber_id)
         service = models.Service.objects.get(id=service_id)
-        appointment_date = datetime.strptime(appointment_date_str, '%Y-%m-%d').date()
         start_time = datetime.strptime(start_time_str, '%H:%M').time()
         
         if not models.check_time_slot_availability(barber, appointment_date, start_time, service.duration_minutes):
             messages.error(request, "This time slot is unavailable or overlaps with a break.")
-            return redirect('book_appointment')
+            return redirect('customer_dashboard')
             
         start_dt = datetime.combine(appointment_date, start_time)
         end_dt = start_dt + timedelta(minutes=service.duration_minutes)
@@ -148,7 +167,7 @@ def book_appointment(request):
         )
         
         messages.success(request, "Appointment booked successfully!")
-        return redirect('customer_dashboard')
+        return redirect('customer_appointments')
         
     context = {
         'logged_user': customer,
@@ -158,9 +177,10 @@ def book_appointment(request):
         'selected_service': selected_service,
         'selected_date': selected_date,
         'available_slots': available_slots,
+        'min_date': today.strftime('%Y-%m-%d'),
+        'max_date': tomorrow.strftime('%Y-%m-%d'),
     }
     return render(request, 'dashboard_customer.html', context)
-
 
 def customer_appointments(request):
     if 'user_id' not in request.session or request.session.get('role') != 'customer':
@@ -184,9 +204,7 @@ def barber_dashboard(request):
         barber = models.Barber.objects.get(user=user)
 
         exceptions = models.BarberException.objects.filter(barber=barber).order_by('-date', '-start_time')
-
         appointments = models.Appointment.objects.filter(barber=barber).order_by('date', 'start_time')
-        
     except (models.User.DoesNotExist, models.Barber.DoesNotExist):
         messages.error(request, "Barber profile not found.")
         return redirect('logout')
@@ -323,7 +341,6 @@ def get_available_slots_ajax(request):
         service = models.Service.objects.get(id=service_id)
         appointment_date = datetime.strptime(date_str, '%Y-%m-%d').date()
         
-        # Call the helper function from models.py
         available_slots = models.get_available_time_slots(barber, appointment_date, service.duration_minutes)
         
         return JsonResponse({'slots': available_slots})
