@@ -4,6 +4,7 @@ from django.contrib import messages
 import bcrypt
 from . import models
 from django.db.models import Sum
+from django.http import JsonResponse
 
 def landing_page(request):
     if 'user_id' in request.session:
@@ -144,7 +145,7 @@ def barber_dashboard(request):
     try:
         user = models.User.objects.get(id=request.session['user_id'])
         barber = models.Barber.objects.get(user=user)
-        
+
         exceptions = models.BarberException.objects.filter(barber=barber).order_by('-date', '-start_time')
 
         appointments = models.Appointment.objects.filter(barber=barber).order_by('date', 'start_time')
@@ -271,3 +272,23 @@ def add_barber_admin(request):
         
         messages.success(request, "Barber added successfully!")
     return redirect('admin_dashboard')
+
+def get_available_slots_ajax(request):
+    barber_id = request.GET.get('barber_id')
+    date_str = request.GET.get('date')
+    service_id = request.GET.get('service_id')
+    
+    if not barber_id or not date_str or not service_id:
+        return JsonResponse({'slots': []})
+        
+    try:
+        barber = models.Barber.objects.get(id=barber_id)
+        service = models.Service.objects.get(id=service_id)
+        appointment_date = datetime.strptime(date_str, '%Y-%m-%d').date()
+        
+        # Call the helper function from models.py
+        available_slots = models.get_available_time_slots(barber, appointment_date, service.duration_minutes)
+        
+        return JsonResponse({'slots': available_slots})
+    except (models.Barber.DoesNotExist, models.Service.DoesNotExist, ValueError):
+        return JsonResponse({'slots': []})

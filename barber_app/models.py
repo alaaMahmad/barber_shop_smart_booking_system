@@ -1,7 +1,7 @@
 from django.db import models
 import re
 import bcrypt
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, time
 
 class UserManager(models.Manager):
     def register_validator(self, postData):
@@ -124,3 +124,42 @@ def check_time_slot_availability(barber, date, start_time, duration_minutes):
     )
     
     return not conflicting_appointments.exists() and not conflicting_exceptions.exists()
+
+def get_available_time_slots(barber, appointment_date, service_duration):
+    # Working hours: From 12:00 PM to 12:00 AM (Midnight)
+    start_dt = datetime.combine(appointment_date, time(12, 0))
+    closing_dt = datetime.combine(appointment_date, time(23, 30)) # Last possible start time
+    
+    slots = []
+    current_dt = start_dt
+    
+    # Fetch confirmed appointments and barber exceptions for the specified date
+    appointments = Appointment.objects.filter(barber=barber, date=appointment_date, status='Confirmed')
+    exceptions = BarberException.objects.filter(barber=barber, date=appointment_date)
+    
+    while current_dt <= closing_dt:
+        slot_start_time = current_dt.time()
+        slot_end_dt = current_dt + timedelta(minutes=service_duration)
+        slot_end_time = slot_end_dt.time()
+        
+        is_available = True
+        
+        # 1. Check conflict with existing confirmed appointments
+        for appt in appointments:
+            if not (slot_end_time <= appt.start_time or slot_start_time >= appt.end_time):
+                is_available = False
+                break
+                
+        # 2. Check conflict with barber exceptions / breaks
+        if is_available:
+            for exc in exceptions:
+                if not (slot_end_time <= exc.start_time or slot_start_time >= exc.end_time):
+                    is_available = False
+                    break
+        
+        if is_available:
+            slots.append(slot_start_time.strftime('%H:%M'))
+            
+        current_dt += timedelta(minutes=30)
+        
+    return slots
