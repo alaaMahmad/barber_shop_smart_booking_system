@@ -19,7 +19,6 @@ urlpatterns = [
     path('dashboard/admin/barber/add/', views.add_barber_admin, name='add_barber_admin'),
     path('dashboard/admin/barber/<int:barber_id>/edit/', views.edit_barber_admin, name='edit_barber_admin'),
     path('dashboard/admin/barber/<int:barber_id>/delete/', views.delete_barber_admin, name='delete_barber_admin'),
-    path('ajax/get_slots/', views.get_available_slots_ajax, name='get_available_slots_ajax'),
     path('ajax/barber/exception-slots/', views.get_barber_exception_slots_ajax, name='get_barber_exception_slots_ajax'),
     path('barber/exception/delete/<int:exc_id>/', views.delete_barber_exception, name='delete_barber_exception'),
     path('ajax/chatbot/query/', views.chatbot_query_ajax, name='chatbot_query_ajax'),

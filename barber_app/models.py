@@ -4,7 +4,6 @@ import bcrypt
 from datetime import datetime, timedelta, time
 
 class UserManager(models.Manager):
-    """Custom manager for User validation and creation."""
     def register_validator(self, postData):
         errors = {}
         EMAIL_REGEX = re.compile(r'^[a-zA-Z0-9.+_-]+@[a-zA-Z0-9._-]+\.[a-zA-Z]+$')
@@ -33,7 +32,6 @@ class UserManager(models.Manager):
         return errors
 
 class User(models.Model):
-    """User model representing customers, barbers, and admins."""
     ROLE_CHOICES = (
         ('customer', 'Customer'),
         ('barber', 'Barber'),
@@ -49,7 +47,6 @@ class User(models.Model):
     objects = UserManager()
 
 class Barber(models.Model):
-    """Barber profile linked to a User."""
     user = models.OneToOneField(User, on_delete=models.CASCADE, related_name="barber_profile")
     bio = models.TextField(blank=True)
     specialty = models.CharField(max_length=100, blank=True)
@@ -57,7 +54,6 @@ class Barber(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
 
 class Service(models.Model):
-    """Services offered by the barber shop with pricing and duration."""
     name = models.CharField(max_length=100)
     price = models.DecimalField(max_digits=6, decimal_places=2)
     duration_minutes = models.IntegerField(default=30)
@@ -66,7 +62,6 @@ class Service(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
 
 class Appointment(models.Model):
-    """Appointment booking linking customer, barber, and service."""
     customer = models.ForeignKey(User, related_name="appointments", on_delete=models.CASCADE)
     barber = models.ForeignKey(Barber, related_name="appointments", on_delete=models.CASCADE)
     service = models.ForeignKey(Service, related_name="appointments", on_delete=models.CASCADE)
@@ -78,7 +73,6 @@ class Appointment(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
 
 class BarberException(models.Model):
-    """Manages barbers' time off and breaks."""
     barber = models.ForeignKey(Barber, related_name="exceptions", on_delete=models.CASCADE)
     date = models.DateField()
     start_time = models.TimeField()
@@ -90,12 +84,10 @@ class BarberException(models.Model):
     def __str__(self):
         return f"{self.barber.user.first_name} - {self.date} ({self.start_time} to {self.end_time})"
 
-# ==========================================
+
 # DATABASE HELPER & MANAGEMENT FUNCTIONS
-# ==========================================
 
 def add_user(data, pw_hash):
-    """Helper to create and return a new user."""
     return User.objects.create(
         first_name=data['first_name'],
         last_name=data['last_name'],
@@ -105,16 +97,13 @@ def add_user(data, pw_hash):
     )
 
 def get_user_by_email(email):
-    """Helper to fetch a user by email."""
     users = User.objects.filter(email=email)
     return users[0] if users else None
 
 def get_user_by_id(user_id):
-    """Helper to fetch a user by ID."""
     return User.objects.get(id=user_id)
 
 def create_service(name, price, duration, description):
-    """Create a new service in the database."""
     return Service.objects.create(
         name=name,
         price=price,
@@ -123,7 +112,6 @@ def create_service(name, price, duration, description):
     )
 
 def update_service(service_id, name, price, duration, description):
-    """Update an existing service in the database."""
     service = Service.objects.get(id=service_id)
     service.name = name
     service.price = price
@@ -133,12 +121,10 @@ def update_service(service_id, name, price, duration, description):
     return service
 
 def delete_service(service_id):
-    """Delete a service from the database."""
     service = Service.objects.get(id=service_id)
     service.delete()
 
 def create_barber(first_name, last_name, email, password_hash, specialty, bio):
-    """Create a new barber user and profile in the database."""
     user = User.objects.create(
         first_name=first_name,
         last_name=last_name,
@@ -154,7 +140,6 @@ def create_barber(first_name, last_name, email, password_hash, specialty, bio):
     return barber
 
 def update_barber(barber_id, first_name, last_name, email, specialty, bio):
-    """Update an existing barber and their user details in the database."""
     barber = Barber.objects.get(id=barber_id)
     user = barber.user
     user.first_name = first_name
@@ -168,14 +153,12 @@ def update_barber(barber_id, first_name, last_name, email, specialty, bio):
     return barber
 
 def delete_barber(barber_id):
-    """Delete a barber and their associated user account from the database."""
     barber = Barber.objects.get(id=barber_id)
     user = barber.user
     barber.delete()
     user.delete()
 
 def check_time_slot_availability(barber, date, start_time, duration_minutes):
-    """Check if a time slot is free from overlapping appointments or exceptions."""
     start_dt = datetime.combine(date, start_time)
     end_dt = start_dt + timedelta(minutes=duration_minutes)
     end_time = end_dt.time()
@@ -200,7 +183,6 @@ def check_time_slot_availability(barber, date, start_time, duration_minutes):
     return not conflicting_appointments.exists() and not conflicting_exceptions.exists()
 
 def get_available_time_slots(barber, appointment_date, service_duration):
-    """Generate available time slots between 12:00 PM and 12:00 AM."""
     start_dt = datetime.combine(appointment_date, time(12, 0))
     closing_dt = datetime.combine(appointment_date, time(23, 30))
     

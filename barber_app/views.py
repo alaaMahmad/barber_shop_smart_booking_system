@@ -10,7 +10,6 @@ import os
 from django.utils import timezone
 
 def landing_page(request):
-    """Handle landing page and role-based redirection."""
     if 'user_id' in request.session:
         role = request.session.get('role')
         if role == 'customer':
@@ -22,7 +21,6 @@ def landing_page(request):
     return render(request, 'login.html')
 
 def register(request):
-    """Handle user registration and validation."""
     if request.method == 'POST':
         errors = models.User.objects.register_validator(request.POST)
         if errors:
@@ -51,7 +49,6 @@ def register(request):
     return render(request, 'register.html')
 
 def login(request):
-    """Handle user login authentication."""
     if request.method == 'POST':
         user = models.get_user_by_email(request.POST.get('email'))
         if user and bcrypt.checkpw(request.POST['password'].encode(), user.password.encode()):
@@ -75,12 +72,10 @@ def login(request):
     return redirect('landing')
 
 def logout(request):
-    """Clear session and log out user."""
     request.session.flush()
     return redirect('landing')
 
 def customer_dashboard(request):
-    """Render customer dashboard with date constraints."""
     if 'user_id' not in request.session or request.session.get('role') != 'customer':
         return redirect('landing')
     
@@ -97,7 +92,6 @@ def customer_dashboard(request):
     return render(request, 'dashboard_customer.html', context)
 
 def book_appointment(request):
-    """Handle appointment booking workflow (GET slots and POST create)."""
     if 'user_id' not in request.session or request.session.get('role') != 'customer':
         return redirect('landing')
         
@@ -188,7 +182,6 @@ def book_appointment(request):
     return render(request, 'dashboard_customer.html', context)
 
 def customer_appointments(request):
-    """Render customer appointments list."""
     if 'user_id' not in request.session or request.session.get('role') != 'customer':
         return redirect('landing')
         
@@ -202,7 +195,6 @@ def customer_appointments(request):
     return render(request, 'customer_appointments.html', context)
 
 def barber_dashboard(request):
-    """Render barber dashboard with minimum date configuration."""
     if 'user_id' not in request.session or request.session.get('role') != 'barber':
         return redirect('landing')
     
@@ -228,7 +220,6 @@ def barber_dashboard(request):
     return render(request, 'dashboard_barber.html', context)
 
 def update_appointment_status(request, appt_id):
-    """Allow barber to approve or cancel appointments."""
     if 'user_id' not in request.session or request.session.get('role') != 'barber':
         return redirect('landing')
         
@@ -251,7 +242,6 @@ def update_appointment_status(request, appt_id):
     return redirect('barber_dashboard')
 
 def add_barber_exception(request):
-    """Handle adding barber time off / breaks with strict validation."""
     if 'user_id' not in request.session or request.session.get('role') != 'barber':
         return redirect('landing')
     
@@ -304,7 +294,6 @@ def add_barber_exception(request):
     return redirect('barber_dashboard')
 
 def get_barber_exception_slots_ajax(request):
-    """AJAX endpoint to return dynamic time slots based on selected date for breaks."""
     date_str = request.GET.get('date')
     if not date_str:
         return JsonResponse({'start_slots': [], 'end_slots': []})
@@ -365,7 +354,6 @@ def delete_barber_exception(request, exc_id):
     return redirect('barber_dashboard')
 
 def admin_dashboard(request):
-    """Render admin dashboard with calculated revenue from confirmed appointments."""
     if 'user_id' not in request.session or request.session.get('role') != 'admin':
         return redirect('landing')
     
@@ -387,7 +375,6 @@ def admin_dashboard(request):
     return render(request, 'dashboard_admin.html', context)
 
 def add_service_admin(request):
-    """Handle adding new services by admin using models helper."""
     if 'user_id' not in request.session or request.session.get('role') != 'admin':
         return redirect('landing')
     
@@ -406,7 +393,6 @@ def add_service_admin(request):
     return redirect('admin_dashboard')
 
 def edit_service_admin(request, service_id):
-    """Handle editing an existing service by admin using models helper."""
     if 'user_id' not in request.session or request.session.get('role') != 'admin':
         return redirect('landing')
         
@@ -429,7 +415,6 @@ def edit_service_admin(request, service_id):
     return redirect('admin_dashboard')
 
 def delete_service_admin(request, service_id):
-    """Handle deleting a service by admin using models helper."""
     if 'user_id' not in request.session or request.session.get('role') != 'admin':
         return redirect('landing')
         
@@ -442,7 +427,6 @@ def delete_service_admin(request, service_id):
     return redirect('admin_dashboard')
 
 def add_barber_admin(request):
-    """Handle adding new barbers by admin using models helper."""
     if 'user_id' not in request.session or request.session.get('role') != 'admin':
         return redirect('landing')
     
@@ -469,7 +453,6 @@ def add_barber_admin(request):
     return redirect('admin_dashboard')
 
 def edit_barber_admin(request, barber_id):
-    """Handle editing an existing barber by admin using models helper."""
     if 'user_id' not in request.session or request.session.get('role') != 'admin':
         return redirect('landing')
         
@@ -493,7 +476,6 @@ def edit_barber_admin(request, barber_id):
     return redirect('admin_dashboard')
 
 def delete_barber_admin(request, barber_id):
-    """Handle deleting a barber by admin using models helper."""
     if 'user_id' not in request.session or request.session.get('role') != 'admin':
         return redirect('landing')
         
@@ -505,28 +487,7 @@ def delete_barber_admin(request, barber_id):
         
     return redirect('admin_dashboard')
 
-def get_available_slots_ajax(request):
-    """AJAX endpoint to fetch available customer appointment slots dynamically."""
-    barber_id = request.GET.get('barber_id')
-    date_str = request.GET.get('date')
-    service_id = request.GET.get('service_id')
-    
-    if not barber_id or not date_str or not service_id:
-        return JsonResponse({'slots': []})
-        
-    try:
-        barber = models.Barber.objects.get(id=barber_id)
-        service = models.Service.objects.get(id=service_id)
-        appointment_date = datetime.strptime(date_str, '%Y-%m-%d').date()
-        
-        available_slots = models.get_available_time_slots(barber, appointment_date, service.duration_minutes)
-        
-        return JsonResponse({'slots': available_slots})
-    except (models.Barber.DoesNotExist, models.Service.DoesNotExist, ValueError):
-        return JsonResponse({'slots': []})
-
 def chatbot_query_ajax(request):
-    """Handle AI Chatbot queries using Google GenAI with dynamic database services, barbers, and real-time available slots."""
     if request.method == 'GET':
         query = request.GET.get('q', '').strip()
         customer_name = request.session.get('first_name', 'Customer')
