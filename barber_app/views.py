@@ -113,7 +113,6 @@ def book_appointment(request):
     selected_date = None
     available_slots = []
     
-    # Step 1: Filter available slots (GET)
     if request.method == 'GET' and 'barber_id' in request.GET and 'date' in request.GET:
         barber_id = request.GET.get('barber_id')
         service_id = request.GET.get('service_id')
@@ -134,7 +133,6 @@ def book_appointment(request):
             except (models.Barber.DoesNotExist, models.Service.DoesNotExist, ValueError):
                 pass
 
-    # Step 2: Final confirmation (POST)
     elif request.method == 'POST':
         barber_id = request.POST.get('barber_id')
         service_id = request.POST.get('service_id')
@@ -389,7 +387,7 @@ def admin_dashboard(request):
     return render(request, 'dashboard_admin.html', context)
 
 def add_service_admin(request):
-    """Handle adding new services by admin."""
+    """Handle adding new services by admin using models helper."""
     if 'user_id' not in request.session or request.session.get('role') != 'admin':
         return redirect('landing')
     
@@ -403,17 +401,48 @@ def add_service_admin(request):
             messages.error(request, "All required fields must be filled.")
             return redirect('admin_dashboard')
             
-        models.Service.objects.create(
-            name=name,
-            price=price,
-            duration_minutes=duration,
-            description=description
-        )
+        models.create_service(name, price, duration, description)
         messages.success(request, "Service added successfully!")
     return redirect('admin_dashboard')
 
+def edit_service_admin(request, service_id):
+    """Handle editing an existing service by admin using models helper."""
+    if 'user_id' not in request.session or request.session.get('role') != 'admin':
+        return redirect('landing')
+        
+    if request.method == 'POST':
+        name = request.POST.get('name')
+        price = request.POST.get('price')
+        duration = request.POST.get('duration_minutes')
+        description = request.POST.get('description', '')
+        
+        if not name or not price or not duration:
+            messages.error(request, "All required fields must be filled.")
+            return redirect('admin_dashboard')
+            
+        try:
+            models.update_service(service_id, name, price, duration, description)
+            messages.success(request, "Service updated successfully!")
+        except models.Service.DoesNotExist:
+            messages.error(request, "Service not found.")
+            
+    return redirect('admin_dashboard')
+
+def delete_service_admin(request, service_id):
+    """Handle deleting a service by admin using models helper."""
+    if 'user_id' not in request.session or request.session.get('role') != 'admin':
+        return redirect('landing')
+        
+    try:
+        models.delete_service(service_id)
+        messages.success(request, "Service deleted successfully!")
+    except models.Service.DoesNotExist:
+        messages.error(request, "Service not found.")
+        
+    return redirect('admin_dashboard')
+
 def add_barber_admin(request):
-    """Handle adding new barbers by admin."""
+    """Handle adding new barbers by admin using models helper."""
     if 'user_id' not in request.session or request.session.get('role') != 'admin':
         return redirect('landing')
     
@@ -434,22 +463,46 @@ def add_barber_admin(request):
             return redirect('admin_dashboard')
             
         pw_hash = bcrypt.hashpw(password.encode(), bcrypt.gensalt()).decode()
-        
-        user = models.User.objects.create(
-            first_name=first_name,
-            last_name=last_name,
-            email=email,
-            password=pw_hash,
-            role='barber'
-        )
-        
-        models.Barber.objects.create(
-            user=user,
-            specialty=specialty,
-            bio=bio
-        )
+        models.create_barber(first_name, last_name, email, pw_hash, specialty, bio)
         
         messages.success(request, "Barber added successfully!")
+    return redirect('admin_dashboard')
+
+def edit_barber_admin(request, barber_id):
+    """Handle editing an existing barber by admin using models helper."""
+    if 'user_id' not in request.session or request.session.get('role') != 'admin':
+        return redirect('landing')
+        
+    if request.method == 'POST':
+        first_name = request.POST.get('first_name')
+        last_name = request.POST.get('last_name')
+        email = request.POST.get('email')
+        specialty = request.POST.get('specialty', 'Professional Barber')
+        bio = request.POST.get('bio', '')
+        
+        if not first_name or not last_name or not email:
+            messages.error(request, "All required fields must be filled.")
+            return redirect('admin_dashboard')
+            
+        try:
+            models.update_barber(barber_id, first_name, last_name, email, specialty, bio)
+            messages.success(request, "Barber updated successfully!")
+        except models.Barber.DoesNotExist:
+            messages.error(request, "Barber not found.")
+            
+    return redirect('admin_dashboard')
+
+def delete_barber_admin(request, barber_id):
+    """Handle deleting a barber by admin using models helper."""
+    if 'user_id' not in request.session or request.session.get('role') != 'admin':
+        return redirect('landing')
+        
+    try:
+        models.delete_barber(barber_id)
+        messages.success(request, "Barber deleted successfully!")
+    except models.Barber.DoesNotExist:
+        messages.error(request, "Barber not found.")
+        
     return redirect('admin_dashboard')
 
 def get_available_slots_ajax(request):
@@ -472,7 +525,6 @@ def get_available_slots_ajax(request):
     except (models.Barber.DoesNotExist, models.Service.DoesNotExist, ValueError):
         return JsonResponse({'slots': []})
 
-
 def chatbot_query_ajax(request):
     """Handle AI Chatbot queries using Google GenAI with dynamic database services, barbers, and real-time available slots."""
     if request.method == 'GET':
@@ -482,15 +534,12 @@ def chatbot_query_ajax(request):
         if not query:
             return JsonResponse({'reply': f"Hello {customer_name}! How can I assist you with your haircut or booking today?"})
             
-        # 1. Fetch active services
         db_services = models.Service.objects.all()
         services_list_str = ", ".join([f"{s.name} (${s.price}, {s.duration_minutes} mins)" for s in db_services]) if db_services else "No services currently listed."
         
-        # 2. Fetch active barbers
         db_barbers = models.Barber.objects.all()
         barbers_names = ", ".join([f"{b.user.first_name} {b.user.last_name}".strip() or b.user.email for b in db_barbers]) if db_barbers else "No barbers available."
         
-        # 3. Calculate real-time availability safely
         now = timezone.localtime(timezone.now())
         today = now.date()
         tomorrow = today + timedelta(days=1)
@@ -540,7 +589,6 @@ def chatbot_query_ajax(request):
             except Exception as e:
                 print(f"DEBUG GEMINI API EXCEPTION: {e}")
                 
-        # Fallback / Smart rule-based logic
         if not reply:
             q_lower = query.lower()
             if any(word in q_lower for word in ['pay', 'payment', 'cash', 'card', 'visa']):

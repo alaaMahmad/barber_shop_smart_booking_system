@@ -23,7 +23,6 @@
         </p>
       </div>
 
-      <!-- Django Messages Alerts -->
       {% if messages %}
       <div class="row justify-content-center mb-4">
         <div class="col-lg-8">
@@ -45,7 +44,6 @@
       </div>
       {% endif %}
 
-      <!-- Step 1: Filter Form (GET) to check available slots -->
       <div class="row justify-content-center">
         <div class="col-lg-8">
           <div class="barber-card p-4 shadow-sm mb-4">
@@ -54,7 +52,6 @@
             </h4>
             <form action="{% url 'book_appointment' %}" method="GET">
               <div class="row g-3">
-                <!-- Services Selection -->
                 <div class="col-md-12">
                   <label class="form-label text-light">Select Service:</label>
                   <select
@@ -83,7 +80,6 @@
                   </select>
                 </div>
 
-                <!-- Barbers Selection -->
                 <div class="col-md-12 mt-3">
                   <label class="form-label text-light">Select Barber:</label>
                   <select
@@ -112,7 +108,6 @@
                   </select>
                 </div>
 
-                <!-- Date Selection (Pure HTML5 date input with server-side min/max constraints) -->
                 <div class="col-md-12 mt-3">
                   <label class="form-label text-light"
                     >Appointment Date (Today or Tomorrow):</label
@@ -142,7 +137,6 @@
         </div>
       </div>
 
-      <!-- Step 2: Final Booking Form (POST) - Shown only after slots are checked -->
       {% if selected_barber and selected_date %}
       <div class="row justify-content-center mt-3">
         <div class="col-lg-8">
@@ -153,9 +147,8 @@
             <p class="text-light opacity-75 small mb-3">
               Barber:
               <strong
-                >{{ selected_barber.user.first_name }}
-                <!--  -->
-                {{ selected_barber.user.last_name }}</strong
+                >{{ selected_barber.user.first_name }} {{
+                selected_barber.user.last_name }}</strong
               >
               | Date: <strong>{{ selected_date }}</strong>
             </p>
@@ -202,9 +195,8 @@
               <div class="row mt-4">
                 <div class="col-md-6">
                   <p class="text-light">
-                    <strong>Customer:</strong> {{ logged_user.first_name }}
-                    <!--  -->
-                    {{ logged_user.last_name }}
+                    <strong>Customer:</strong> {{ logged_user.first_name }} {{
+                    logged_user.last_name }}
                   </p>
                 </div>
                 <div class="col-md-6">
@@ -221,7 +213,7 @@
                     role="alert"
                   >
                     No slots available due to existing bookings or scheduled
-                    breaks (BarberException). Please select another date.
+                    breaks. Please select another date.
                   </div>
                   {% endif %}
                 </div>

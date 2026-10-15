@@ -9,31 +9,24 @@ class UserManager(models.Manager):
         errors = {}
         EMAIL_REGEX = re.compile(r'^[a-zA-Z0-9.+_-]+@[a-zA-Z0-9._-]+\.[a-zA-Z]+$')
         
-        # Check if all required fields are filled
         if not postData.get('first_name') or not postData.get('last_name') or not postData.get('email') or not postData.get('password'):
             errors["required"] = "All fields are required."
         
-        # Validate first name length
         if len(postData.get('first_name', '')) < 2:
             errors["first_name"] = "First name should be at least 2 characters."
             
-        # Validate last name length
         if len(postData.get('last_name', '')) < 2:
             errors["last_name"] = "Last name should be at least 2 characters."
             
-        # Validate email format
         if not EMAIL_REGEX.match(postData.get('email', '')):
             errors["email"] = "Email must be a valid email."
 
-        # Check if email already exists
         if User.objects.filter(email=postData.get('email')).exists():
             errors["email_exists"] = "Account email already exists."
             
-        # Validate password length
         if len(postData.get('password', '')) < 8:
             errors["password_len"] = "Password minimum 8 characters."
             
-        # Validate password match
         if postData.get('password') != postData.get('confirm_password'):
             errors["pw_match"] = "Password and Confirm Password must match."
             
@@ -80,7 +73,7 @@ class Appointment(models.Model):
     date = models.DateField()
     start_time = models.TimeField()
     end_time = models.TimeField()
-    status = models.CharField(max_length=20, default='Pending') # Default status is Pending
+    status = models.CharField(max_length=20, default='Pending')
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -97,7 +90,10 @@ class BarberException(models.Model):
     def __str__(self):
         return f"{self.barber.user.first_name} - {self.date} ({self.start_time} to {self.end_time})"
 
-# Helper Functions
+# ==========================================
+# DATABASE HELPER & MANAGEMENT FUNCTIONS
+# ==========================================
+
 def add_user(data, pw_hash):
     """Helper to create and return a new user."""
     return User.objects.create(
@@ -117,13 +113,73 @@ def get_user_by_id(user_id):
     """Helper to fetch a user by ID."""
     return User.objects.get(id=user_id)
 
+def create_service(name, price, duration, description):
+    """Create a new service in the database."""
+    return Service.objects.create(
+        name=name,
+        price=price,
+        duration_minutes=duration,
+        description=description
+    )
+
+def update_service(service_id, name, price, duration, description):
+    """Update an existing service in the database."""
+    service = Service.objects.get(id=service_id)
+    service.name = name
+    service.price = price
+    service.duration_minutes = duration
+    service.description = description
+    service.save()
+    return service
+
+def delete_service(service_id):
+    """Delete a service from the database."""
+    service = Service.objects.get(id=service_id)
+    service.delete()
+
+def create_barber(first_name, last_name, email, password_hash, specialty, bio):
+    """Create a new barber user and profile in the database."""
+    user = User.objects.create(
+        first_name=first_name,
+        last_name=last_name,
+        email=email,
+        password=password_hash,
+        role='barber'
+    )
+    barber = Barber.objects.create(
+        user=user,
+        specialty=specialty,
+        bio=bio
+    )
+    return barber
+
+def update_barber(barber_id, first_name, last_name, email, specialty, bio):
+    """Update an existing barber and their user details in the database."""
+    barber = Barber.objects.get(id=barber_id)
+    user = barber.user
+    user.first_name = first_name
+    user.last_name = last_name
+    user.email = email
+    user.save()
+    
+    barber.specialty = specialty
+    barber.bio = bio
+    barber.save()
+    return barber
+
+def delete_barber(barber_id):
+    """Delete a barber and their associated user account from the database."""
+    barber = Barber.objects.get(id=barber_id)
+    user = barber.user
+    barber.delete()
+    user.delete()
+
 def check_time_slot_availability(barber, date, start_time, duration_minutes):
     """Check if a time slot is free from overlapping appointments or exceptions."""
     start_dt = datetime.combine(date, start_time)
     end_dt = start_dt + timedelta(minutes=duration_minutes)
     end_time = end_dt.time()
     
-    # Check conflict with Confirmed or Pending appointments
     conflicting_appointments = Appointment.objects.filter(
         barber=barber,
         date=date,
@@ -133,7 +189,6 @@ def check_time_slot_availability(barber, date, start_time, duration_minutes):
         end_time__gt=start_time
     )
     
-    # Check conflict with barber exceptions / breaks
     conflicting_exceptions = BarberException.objects.filter(
         barber=barber,
         date=date
@@ -165,18 +220,15 @@ def get_available_time_slots(barber, appointment_date, service_duration):
         
         is_available = True
         
-        # Exclude past hours if booking for today
         if is_today and current_dt.time() <= now.time():
             is_available = False
             
-        # Check against existing appointments
         if is_available:
             for appt in appointments:
                 if not (slot_end_time <= appt.start_time or slot_start_time >= appt.end_time):
                     is_available = False
                     break
                 
-        # Check against barber breaks
         if is_available:
             for exc in exceptions:
                 if not (slot_end_time <= exc.start_time or slot_start_time >= exc.end_time):
