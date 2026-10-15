@@ -5,6 +5,9 @@ import bcrypt
 from . import models
 from django.db.models import Sum
 from django.http import JsonResponse
+from google import genai
+import os
+from django.utils import timezone
 
 def landing_page(request):
     """Handle landing page and role-based redirection."""
@@ -160,7 +163,6 @@ def book_appointment(request):
         end_dt = start_dt + timedelta(minutes=service.duration_minutes)
         end_time = end_dt.time()
         
-        # Create appointment with Pending status by default
         models.Appointment.objects.create(
             customer=customer,
             barber=barber,
@@ -233,7 +235,7 @@ def update_appointment_status(request, appt_id):
         return redirect('landing')
         
     if request.method == 'POST':
-        action = request.POST.get('action') # 'confirm' or 'cancel'
+        action = request.POST.get('action')
         try:
             barber = models.Barber.objects.get(user_id=request.session['user_id'])
             appt = models.Appointment.objects.get(id=appt_id, barber=barber)
@@ -277,17 +279,14 @@ def add_barber_exception(request):
             today = date.today()
             now = datetime.now()
             
-            # Validate past date restriction
             if exc_date < today:
                 messages.error(request, "Cannot schedule time off or breaks for past dates.")
                 return redirect('barber_dashboard')
                 
-            # Validate past time restriction for today
             if exc_date == today and start_time <= now.time():
                 messages.error(request, "Cannot schedule a break for a past hour today.")
                 return redirect('barber_dashboard')
                 
-            # Validate start time precedes end time
             if start_time >= end_time:
                 messages.error(request, "End time must be after start time.")
                 return redirect('barber_dashboard')
@@ -321,12 +320,10 @@ def get_barber_exception_slots_ajax(request):
         start_slots = []
         end_slots = []
         
-        # Generate start time slots (12:00 PM to 11:30 PM)
         current_dt = datetime.combine(selected_date, time(12, 0))
         closing_dt = datetime.combine(selected_date, time(23, 30))
         
         while current_dt <= closing_dt:
-            # If today, exclude past hours; if future, show all
             if not is_today or current_dt.time() > now.time():
                 start_slots.append({
                     'value': current_dt.strftime('%H:%M'),
@@ -334,7 +331,6 @@ def get_barber_exception_slots_ajax(request):
                 })
             current_dt += timedelta(minutes=30)
             
-        # Generate end time slots (12:30 PM to 11:30 PM)
         end_current_dt = datetime.combine(selected_date, time(12, 30))
         end_closing_dt = datetime.combine(selected_date, time(23, 59))
         
@@ -369,7 +365,6 @@ def delete_barber_exception(request, exc_id):
         messages.error(request, "Time off record not found.")
         
     return redirect('barber_dashboard')
-
 
 def admin_dashboard(request):
     """Render admin dashboard with calculated revenue from confirmed appointments."""
@@ -476,3 +471,97 @@ def get_available_slots_ajax(request):
         return JsonResponse({'slots': available_slots})
     except (models.Barber.DoesNotExist, models.Service.DoesNotExist, ValueError):
         return JsonResponse({'slots': []})
+
+
+def chatbot_query_ajax(request):
+    """Handle AI Chatbot queries using Google GenAI with dynamic database services, barbers, and real-time available slots."""
+    if request.method == 'GET':
+        query = request.GET.get('q', '').strip()
+        customer_name = request.session.get('first_name', 'Customer')
+        
+        if not query:
+            return JsonResponse({'reply': f"Hello {customer_name}! How can I assist you with your haircut or booking today?"})
+            
+        # 1. Fetch active services
+        db_services = models.Service.objects.all()
+        services_list_str = ", ".join([f"{s.name} (${s.price}, {s.duration_minutes} mins)" for s in db_services]) if db_services else "No services currently listed."
+        
+        # 2. Fetch active barbers
+        db_barbers = models.Barber.objects.all()
+        barbers_names = ", ".join([f"{b.user.first_name} {b.user.last_name}".strip() or b.user.email for b in db_barbers]) if db_barbers else "No barbers available."
+        
+        # 3. Calculate real-time availability safely
+        now = timezone.localtime(timezone.now())
+        today = now.date()
+        tomorrow = today + timedelta(days=1)
+        
+        availability_summary = []
+        try:
+            for target_date in [today, tomorrow]:
+                date_str = target_date.strftime("%Y-%m-%d")
+                for barber in db_barbers:
+                    barber_name = f"{barber.user.first_name} {barber.user.last_name}".strip() or barber.user.email
+                    slots = models.get_available_time_slots(barber, target_date, 30)
+                    if slots:
+                        slots_str = ", ".join(slots[:5])
+                        availability_summary.append(f"{barber_name} on {date_str}: {slots_str}")
+        except Exception as slot_err:
+            print(f"DEBUG SLOT CALCULATION EXCEPTION: {slot_err}")
+
+        availability_context = " | ".join(availability_summary) if availability_summary else "No slots available."
+        
+        api_key = os.environ.get("GEMINI_API_KEY")
+        reply = None
+        
+        if api_key:
+            try:
+                client = genai.Client(api_key=api_key)
+                
+                system_instruction = (
+                    f"You are the official AI Assistant for 'Classic Cuts' barber shop located in Palestine, Qalqilya, Syouria, Downtown. "
+                    f"Customer name: {customer_name}. "
+                    f"Working hours: Daily from 12:00 PM to 12:00 AM (Midnight). "
+                    f"Services (strictly from database): {services_list_str}. "
+                    f"Barbers and open slots (excluding breaks/exceptions): {availability_context}. "
+                    f"Booking policy: Bookings are restricted strictly to Today or Tomorrow only. "
+                    f"Payment policy: Cash payment only at the shop. "
+                    f"If asked about anything outside the barber shop scope, politely inform the user that you can only assist with Classic Cuts services, hours, barbers, and bookings. "
+                    f"Be polite, professional, and answer using the real-time slot and database data provided."
+                )
+                
+                response = client.models.generate_content(
+                    model='gemini-1.5-flash',
+                    contents=query,
+                    config={'system_instruction': system_instruction}
+                )
+                
+                if response and response.text:
+                    reply = response.text
+            except Exception as e:
+                print(f"DEBUG GEMINI API EXCEPTION: {e}")
+                
+        # Fallback / Smart rule-based logic
+        if not reply:
+            q_lower = query.lower()
+            if any(word in q_lower for word in ['pay', 'payment', 'cash', 'card', 'visa']):
+                reply = "We accept cash payments only at the shop."
+            elif any(word in q_lower for word in ['location', 'address', 'where is the shop', 'exact address']):
+                reply = "Classic Cuts is located in Palestine, Qalqilya, Syouria, Downtown. You can book your appointment online anytime!"
+            elif any(word in q_lower for word in ['dashboard', 'view', 'cancel', 'manage', 'appointments']):
+                reply = "You can view and manage your appointments directly from your Customer Dashboard."
+            elif any(word in q_lower for word in ['register', 'signup', 'login', 'account', 'sign up']):
+                reply = "You can easily register or log in from the main landing page to access your dashboard."
+            elif any(word in q_lower for word in ['barber', 'slot', 'available', 'time', 'who', 'ahmad', 'free']):
+                reply = f"Here are our available barbers and open slots (breaks excluded): {availability_context}. You can book directly from your dashboard!"
+            elif any(word in q_lower for word in ['hour', 'open', 'when', 'close', 'morning', 'friday', 'weekend']):
+                reply = "Our working hours are daily from 12:00 PM to 12:00 AM (Midnight)."
+            elif any(word in q_lower for word in ['service', 'haircut', 'price', 'beard', 'trim', 'facial', 'fee', 'charge']):
+                reply = f"Our current available services from our database are: {services_list_str}."
+            elif any(word in q_lower for word in ['next week', 'next month', 'tomorrow', 'book an appointment', 'past']):
+                reply = "Bookings and appointments are strictly restricted to Today or Tomorrow only. You can view and manage your appointments directly from your Customer Dashboard."
+            else:
+                reply = "I am the official assistant for Classic Cuts barber shop. I can only assist you with inquiries related to our grooming services, working hours, available barbers, and booking policies. How can I help you with your next haircut or appointment today?"
+                
+        return JsonResponse({'reply': reply})
+        
+    return JsonResponse({'reply': "Invalid request method."})

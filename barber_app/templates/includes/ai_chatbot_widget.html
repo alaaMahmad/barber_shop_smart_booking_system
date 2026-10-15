@@ -8,6 +8,7 @@
     id="chatbot-toggle-btn"
     class="btn btn-gold rounded-circle shadow-lg d-flex align-items-center justify-content-center"
     style="width: 60px; height: 60px"
+    aria-label="Toggle AI Assistant"
   >
     <span style="font-size: 24px">💬</span>
   </button>
@@ -22,8 +23,11 @@
       display: flex;
       flex-direction: column;
       border: 1px solid #d4af37;
+      background-color: #1a1a1a;
+      border-radius: 10px;
     "
   >
+    <!-- Header -->
     <div
       class="d-flex justify-content-between align-items-center border-bottom border-secondary pb-2 mb-3"
     >
@@ -31,16 +35,27 @@
       <button
         id="chatbot-close-btn"
         class="btn-close btn-close-white btn-sm"
+        aria-label="Close"
       ></button>
     </div>
 
     <!-- Chat Messages Area -->
     <div
+      id="chatbot-messages"
       class="chatbot-messages flex-grow-1 overflow-auto pe-2 text-light small mb-3"
-      style="background-color: #111111; padding: 10px; border-radius: 6px"
+      style="
+        background-color: #111111;
+        padding: 10px;
+        border-radius: 6px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      "
     >
-      <div class="mb-2">
-        <strong class="barber-title">AI:</strong> Hello Alaa! How can I assist
+      <div>
+        <strong class="barber-title text-warning">AI:</strong> Hello
+        <!--  -->
+        {{ request.session.first_name|default:"Customer" }}! How can I assist
         you with your haircut or booking today?
       </div>
     </div>
@@ -52,6 +67,7 @@
         id="chatbot-input"
         class="form-control form-control-sm bg-dark text-light border-secondary"
         placeholder="Ask about services, hours..."
+        autocomplete="off"
       />
       <button class="btn btn-gold btn-sm" type="button" id="chatbot-send-btn">
         Send
@@ -60,19 +76,78 @@
   </div>
 </div>
 
-<!-- Simple JavaScript for Chatbot Toggle -->
+<!-- JavaScript for Chatbot Interactivity & AJAX Communication -->
 <script>
   document.addEventListener("DOMContentLoaded", function () {
     const toggleBtn = document.getElementById("chatbot-toggle-btn");
     const chatWindow = document.getElementById("chatbot-window");
     const closeBtn = document.getElementById("chatbot-close-btn");
+    const sendBtn = document.getElementById("chatbot-send-btn");
+    const inputField = document.getElementById("chatbot-input");
+    const messagesArea = document.getElementById("chatbot-messages");
 
+    // Toggle Chat Window
     toggleBtn.addEventListener("click", function () {
       chatWindow.classList.toggle("d-none");
+      if (!chatWindow.classList.contains("d-none")) {
+        inputField.focus();
+      }
     });
 
     closeBtn.addEventListener("click", function () {
       chatWindow.classList.add("d-none");
     });
+
+    // Send Message Handler
+    function sendMessage() {
+      const userText = inputField.value.trim();
+      if (!userText) return;
+
+      // Append User Message
+      const userDiv = document.createElement("div");
+      userDiv.innerHTML = `<strong class="text-info">You:</strong> ${escapeHtml(userText)}`;
+      messagesArea.appendChild(userDiv);
+      inputField.value = "";
+      messagesArea.scrollTop = messagesArea.scrollHeight;
+
+      // Fetch AI Response via AJAX
+      fetch(`{% url 'chatbot_query_ajax' %}?q=${encodeURIComponent(userText)}`)
+        .then((response) => response.json())
+        .then((data) => {
+          const aiDiv = document.createElement("div");
+          aiDiv.innerHTML = `<strong class="barber-title text-warning">AI:</strong> ${escapeHtml(data.reply)}`;
+          messagesArea.appendChild(aiDiv);
+          messagesArea.scrollTop = messagesArea.scrollHeight;
+        })
+        .catch((error) => {
+          console.error("Chatbot Error:", error);
+          const errDiv = document.createElement("div");
+          errDiv.innerHTML = `<strong class="text-danger">AI:</strong> Sorry, I am having trouble responding right now.`;
+          messagesArea.appendChild(errDiv);
+          messagesArea.scrollTop = messagesArea.scrollHeight;
+        });
+    }
+
+    sendBtn.addEventListener("click", sendMessage);
+
+    inputField.addEventListener("keypress", function (e) {
+      if (e.key === "Enter") {
+        sendMessage();
+      }
+    });
+
+    // Utility function to escape HTML special characters for security
+    function escapeHtml(text) {
+      const map = {
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;",
+      };
+      return text.replace(/[&<>"']/g, function (m) {
+        return map[m];
+      });
+    }
   });
 </script>
