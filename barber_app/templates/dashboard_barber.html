@@ -28,9 +28,7 @@
           <strong class="barber-title"
             >{{ user.first_name }} {{ user.last_name }}</strong
           >
-          <small class="text-muted"
-            >({{ barber.specialty|default:"Master Stylist" }})</small
-          >
+          <small>({{ barber.specialty|default:"Master Stylist" }})</small>
         </span>
         <a href="{% url 'logout' %}" class="btn btn-outline-warning btn-sm"
           >Logout</a

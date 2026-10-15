@@ -71,8 +71,9 @@
               >
                 <div>
                   <strong class="text-light"
-                    >{{ service.name }} ({{ service.duration_minutes
-                    }}m)</strong
+                    >{{ service.name }}
+                    <!--  -->
+                    ({{ service.duration_minutes }}m)</strong
                   >
                   <br /><span class="barber-title fs-5"
                     >${{ service.price }}</span
@@ -214,8 +215,9 @@
               >
                 <div>
                   <strong class="text-light"
-                    >{{ barber.user.first_name }} {{ barber.user.last_name
-                    }}</strong
+                    >{{ barber.user.first_name }}
+                    <!--  -->
+                    {{ barber.user.last_name }}</strong
                   >
                   <br /><small class="text-light opacity-75"
                     >{{ barber.specialty|default:"Professional Barber" }}</small

@@ -49,9 +49,10 @@
       "
     >
       <div>
-        <strong class="barber-title text-warning">AI:</strong> Hello {{
-        request.session.first_name|default:"Customer" }}! How can I assist you
-        with your haircut or booking today?
+        <strong class="barber-title text-warning">AI:</strong> Hello
+        <!--  -->
+        {{ request.session.first_name|default:"Customer" }}! How can I assist
+        you with your haircut or booking today?
       </div>
     </div>
 

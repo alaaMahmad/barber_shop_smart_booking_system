@@ -41,13 +41,15 @@
                   <tr>
                     <td>{{ appt.service.name }}</td>
                     <td>
-                      {{ appt.barber.user.first_name }} {{
-                      appt.barber.user.last_name }}
+                      {{ appt.barber.user.first_name }}
+                      <!--  -->
+                      {{ appt.barber.user.last_name }}
                     </td>
                     <td>{{ appt.date }}</td>
                     <td>
-                      {{ appt.start_time|time:"h:i A" }} - {{
-                      appt.end_time|time:"h:i A" }}
+                      {{ appt.start_time|time:"h:i A" }} -
+                      <!--  -->
+                      {{ appt.end_time|time:"h:i A" }}
                     </td>
                     <td>
                       {% if appt.status == 'Pending' %}

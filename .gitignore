@@ -1,12 +1,8 @@
-# Python & Django
-__pycache__/
-*.py[cod]
-*$py.class
-db.sqlite3
-media/
-staticfiles/
-
-# Virtual Environment
-django/
-venv/
+.vscode
 env/
+venv/
+django/
+__pycache__/
+*.pyc
+db.sqlite3
+.env
