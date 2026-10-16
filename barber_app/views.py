@@ -528,7 +528,7 @@ def chatbot_query_ajax(request):
                 client = genai.Client(api_key=api_key)
                 
                 system_instruction = (
-                    f"You are the official AI Assistant for 'Classic Cuts' barber shop located in Palestine, Qalqilya, Syouria, Downtown. "
+                    f"You are the official AI Assistant for 'Classic Cuts' barber shop located in Palestine, Qalqilya, Saniriya, Downtown. "
                     f"Customer name: {customer_name}. "
                     f"Working hours: Daily from 12:00 PM to 12:00 AM (Midnight). "
                     f"Services (strictly from database): {services_list_str}. "
@@ -555,7 +555,7 @@ def chatbot_query_ajax(request):
             if any(word in q_lower for word in ['pay', 'payment', 'cash', 'card', 'visa']):
                 reply = "We accept cash payments only at the shop."
             elif any(word in q_lower for word in ['location', 'address', 'where is the shop', 'exact address']):
-                reply = "Classic Cuts is located in Palestine, Qalqilya, Syouria, Downtown. You can book your appointment online anytime!"
+                reply = "Classic Cuts is located in Palestine, Qalqilya, Saniriya, Downtown. You can book your appointment online anytime!"
             elif any(word in q_lower for word in ['dashboard', 'view', 'cancel', 'manage', 'appointments']):
                 reply = "You can view and manage your appointments directly from your Customer Dashboard."
             elif any(word in q_lower for word in ['register', 'signup', 'login', 'account', 'sign up']):
